@@ -126,12 +126,13 @@ Collect CSS from sections and snippets (Shopify `{% stylesheet %}` analogue) and
 
 ```janja
 {{# sections/hero.janja #}}
-{{ stylesheet }}
-.hero { min-height: 24rem; }
-{{ endstylesheet }}
 {{ macro hero(settings) }}
 <section class="hero">...</section>
 {{ endmacro }}
+
+{{ stylesheet }}
+.hero { min-height: 24rem; }
+{{ endstylesheet }}
 ```
 
 ```janja
@@ -142,7 +143,7 @@ Collect CSS from sections and snippets (Shopify `{% stylesheet %}` analogue) and
 </head>
 ```
 
-`stylesheet` writes nothing in place; `stylesheets` injects one `<style>` with every collected body. Include the section (so its macros and stylesheets are registered) before rendering the layout that contains `{{ stylesheets }}`.
+`stylesheet` writes nothing in place (convention: put it at the end of the file for readability). `stylesheets` injects one `<style>` with every collected body — place it in the layout `<head>` (after global CSS so cascade order is correct). Include the section (so its macros and stylesheets are registered) before rendering the layout that contains `{{ stylesheets }}`.
 
 ### **macro / caller**: Macro Definition & Invocation
 

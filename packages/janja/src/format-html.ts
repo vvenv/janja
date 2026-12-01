@@ -63,7 +63,7 @@ type Piece =
  * Reindent a template that already had its Janja tags normalised.
  * Only leading whitespace on each line changes; line breaks and
  * intra-line spacing stay put. Content inside pre/textarea/script/style
- * is left alone.
+ * is left alone; the closing tag of those elements is still reindented.
  */
 export function indentHtml(source: string, options: HtmlFormatOptions) {
   const tabWidth = options.tabWidth ?? 2;
@@ -80,8 +80,15 @@ export function indentHtml(source: string, options: HtmlFormatOptions) {
     const leading = line.match(/^[ \t]*/)?.[0].length ?? 0;
     const content = line.slice(leading);
     const { pieces, prefixClosers } = scanLine(content, options);
+    const activeSensitive = sensitive;
+    const closesSensitive =
+      activeSensitive !== null &&
+      pieces.some(
+        (piece) =>
+          piece.kind === 'close' && piece.sensitive === activeSensitive,
+      );
 
-    if (sensitive) {
+    if (sensitive && !closesSensitive) {
       out.push(line);
       applyDepth(pieces);
 

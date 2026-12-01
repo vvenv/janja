@@ -147,6 +147,30 @@ it('leaves whitespace-sensitive elements alone', () => {
 </div>`);
 });
 
+it('reindents closing tags of whitespace-sensitive elements', () => {
+  const template = `<head>
+  <style>
+  :root { color: red; }
+</style>
+  {{ if id }}
+    <script>
+    window.x = 1;
+  </script>
+  {{ endif }}
+</head>`;
+
+  expect(formatTemplate(template)).toBe(`<head>
+  <style>
+  :root { color: red; }
+  </style>
+  {{ if id }}
+    <script>
+    window.x = 1;
+    </script>
+  {{ endif }}
+</head>`);
+});
+
 it('does not break apart tags inside HTML attributes', () => {
   const template = `<section class="x{{ if on }} is-on{{ endif }}">
   <p>hi</p>

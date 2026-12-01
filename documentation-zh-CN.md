@@ -60,12 +60,13 @@
 
 ```janja
 {{# sections/hero.janja #}}
-{{ stylesheet }}
-.hero { min-height: 24rem; }
-{{ endstylesheet }}
 {{ macro hero(settings) }}
 <section class="hero">...</section>
 {{ endmacro }}
+
+{{ stylesheet }}
+.hero { min-height: 24rem; }
+{{ endstylesheet }}
 ```
 
 ```janja
@@ -76,7 +77,7 @@
 </head>
 ```
 
-`stylesheet` 在原处不输出；`stylesheets` 生成一个 `<style>`。先 `include` section（注册 macro 与样式），再渲染带 `{{ stylesheets }}` 的 layout。
+`stylesheet` 在原处不输出（约定写在文件末尾，便于阅读）；`stylesheets` 生成一个 `<style>`，放在 layout 的 `<head>`（全局 CSS 之后，保证层叠顺序）。先 `include` section（注册 macro 与样式），再渲染带 `{{ stylesheets }}` 的 layout。
 
 ### **macro / caller**：宏定义与调用
 

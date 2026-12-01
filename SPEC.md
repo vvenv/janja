@@ -188,9 +188,9 @@ Blocks implement layouts. All blocks of a template and of the templates it inclu
 
 Stylesheets co-locate CSS with the section, snippet or page that needs it (Shopify `{% stylesheet %}` analogue):
 
-- `{{ stylesheet }}` bodies from the root template and every included template are collected at compile time. The tag itself writes nothing where it appears.
+- `{{ stylesheet }}` bodies from the root template and every included template are collected at compile time. The tag itself writes nothing where it appears; convention is to place it at the end of the file for readability.
 - Each included file contributes at most one stylesheet entry (further tags in the same file are merged into that entry).
-- `{{ stylesheets }}` writes a single `<style>…</style>` with every collected body, in include order. Only the first `stylesheets` in the render runs; later ones are ignored.
+- `{{ stylesheets }}` writes a single `<style>…</style>` with every collected body, in include order. Only the first `stylesheets` in the render runs; later ones are ignored. Place it in the layout `<head>` (typically after global CSS).
 - The body of `stylesheet` is ordinary template content (usually plain CSS text).
 
 ## 6. Errors
