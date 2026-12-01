@@ -53,7 +53,7 @@ const directives: Completion[] = [
   ['endcapture', 'endcapture'],
   ['with', 'with ${1:value} }}$0{{ endwith'],
   ['endwith', 'endwith'],
-  ['stylesheet', 'stylesheet }}$0{{ endstylesheet'],
+  ['stylesheet', 'stylesheet }}\n<style>\n$0\n</style>\n{{ endstylesheet'],
   ['endstylesheet', 'endstylesheet'],
   ['stylesheets', 'stylesheets'],
 ].map(([label, snippet]) => ({ label, kind: 'directive', snippet }));
@@ -171,10 +171,10 @@ const directiveDocs: Record<string, string> = {
     '`{{ capture name }}...{{ endcapture }}`\n\nRenders the body into a variable instead of the output.',
   with: '`{{ with value }}...{{ endwith }}`\n\nRenders the body in a scope made of the properties of `value` only.',
   stylesheet:
-    '`{{ stylesheet }}...{{ endstylesheet }}`\n\nCo-locates CSS with a section or snippet (Shopify `{% stylesheet %}`). Collected at compile time; writes nothing where it appears.',
+    '`{{ stylesheet }}...{{ endstylesheet }}`\n\nCo-locates styles with a section or snippet (Shopify `{% stylesheet %}`). Put a `<style>` in the body for native IDE CSS highlighting. Collected at compile time; writes nothing where it appears.',
   endstylesheet: '`{{ endstylesheet }}`\n\nCloses a `stylesheet` block.',
   stylesheets:
-    '`{{ stylesheets }}`\n\nEmits a `<style>` with every collected stylesheet body. Place in the layout `<head>`; only the first occurrence runs.',
+    '`{{ stylesheets }}`\n\nConcatenates every collected stylesheet body as-is (no extra `<style>` wrap). Place in the layout `<head>`; only the first occurrence runs.',
   break: '`{{ break }}`\n\nEnds the innermost loop.',
   continue:
     '`{{ continue }}`\n\nSkips to the next iteration of the innermost loop.',

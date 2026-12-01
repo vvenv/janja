@@ -1,7 +1,10 @@
 import { type SyntaxNode, Traversal } from '../../syntax-nodes';
 import type { Loc, Strip } from '../../types';
 
-/** CSS co-located with a section/snippet (Shopify `{% stylesheet %}` analogue). */
+/**
+ * Co-located styles with a section/snippet (Shopify `{% stylesheet %}` analogue).
+ * Body is usually a `<style>…</style>` block for native IDE CSS highlighting.
+ */
 export class StylesheetNode extends Traversal {
   readonly type = 'STYLESHEET';
 
@@ -14,7 +17,7 @@ export class StylesheetNode extends Traversal {
   }
 }
 
-/** Emits every collected stylesheet into the document (typically in `<head>`). */
+/** Concatenates collected stylesheet bodies into the document (typically in `<head>`). */
 export class StylesheetsNode extends Traversal {
   readonly type = 'STYLESHEETS';
 

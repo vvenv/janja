@@ -28,10 +28,10 @@ it('error', async () => {
   }
 });
 
-it('stylesheets emits collected css', async () => {
+it('stylesheets emits collected bodies as-is', async () => {
   expect(
     await render(
-      '{{ stylesheets }}{{ stylesheet }}.a{color:red}{{ endstylesheet }}',
+      '{{ stylesheets }}{{ stylesheet }}<style>.a{color:red}</style>{{ endstylesheet }}',
       {},
     ),
   ).toBe('<style>.a{color:red}</style>');
@@ -45,7 +45,7 @@ it('stylesheets before include still gets partial css', async () => {
       {
         loader: async (name) =>
           name === 'sec'
-            ? '{{ stylesheet }}.hero{}{{ endstylesheet }}{{ macro hero }}H{{ endmacro }}'
+            ? '{{ stylesheet }}<style>.hero{}</style>{{ endstylesheet }}{{ macro hero }}H{{ endmacro }}'
             : '',
       },
     ),
@@ -59,7 +59,9 @@ it('dedupes the same partial', async () => {
       {},
       {
         loader: async (name) =>
-          name === 'sec' ? '{{ stylesheet }}.once{}{{ endstylesheet }}' : '',
+          name === 'sec'
+            ? '{{ stylesheet }}<style>.once{}</style>{{ endstylesheet }}'
+            : '',
       },
     ),
   ).toBe('<style>.once{}</style>');
@@ -81,7 +83,9 @@ it('layout pattern: section macros before layout, css in head', async () => {
 
         if (name === 'hero') {
           return `{{ stylesheet }}
+<style>
 .hero{color:red}
+</style>
 {{ endstylesheet }}
 {{ macro hero(settings) }}
 <section class="hero">{{= settings.title }}</section>
@@ -94,14 +98,14 @@ it('layout pattern: section macros before layout, css in head', async () => {
   );
 
   expect(html.replace(/\s+/g, ' ').trim()).toBe(
-    '<head><style> .hero{color:red} </style></head><body> <section class="hero">Hi</section> </body>',
+    '<head> <style> .hero{color:red} </style> </head><body> <section class="hero">Hi</section> </body>',
   );
 });
 
 it('second stylesheets is a no-op', async () => {
   expect(
     await render(
-      '{{ stylesheet }}.x{}{{ endstylesheet }}{{ stylesheets }}|{{ stylesheets }}',
+      '{{ stylesheet }}<style>.x{}</style>{{ endstylesheet }}{{ stylesheets }}|{{ stylesheets }}',
       {},
     ),
   ).toBe('<style>.x{}</style>|');

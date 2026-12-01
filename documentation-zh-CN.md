@@ -59,7 +59,7 @@
 
 ### **stylesheet / stylesheets**：就近 CSS
 
-把 CSS 写在 section / snippet 旁（对齐 Shopify `{% stylesheet %}`），由 layout 一次注入：
+把样式写在 section / snippet 旁，由 layout 一次注入。正文里写真实的 `<style>`，以便 IDE 用原生 CSS 高亮——`stylesheets` **不会**再包一层标签：
 
 ```janja
 {{# sections/hero.janja #}}
@@ -68,7 +68,9 @@
 {{ endmacro }}
 
 {{ stylesheet }}
+<style>
 .hero { min-height: 24rem; }
+</style>
 {{ endstylesheet }}
 ```
 
@@ -80,7 +82,7 @@
 </head>
 ```
 
-`stylesheet` 在原处不输出（约定写在文件末尾，便于阅读）；`stylesheets` 生成一个 `<style>`，放在 layout 的 `<head>`（全局 CSS 之后，保证层叠顺序）。页面里 `include` 过的 section（含 `include … with`）会在编译期收集样式；layout 里放 `{{ stylesheets }}` 即可。
+`stylesheet` 在原处不输出（约定写在文件末尾，便于阅读）；`stylesheets` 按收集顺序原样拼接各 body，放在 layout 的 `<head>`（全局 CSS 之后，保证层叠顺序）。页面里 `include` 过的 section（含 `include … with`）会在编译期收集样式；layout 里放 `{{ stylesheets }}` 即可。
 
 ### **macro / caller**：宏定义与调用
 

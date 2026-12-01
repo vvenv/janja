@@ -150,8 +150,9 @@ it('leaves whitespace-sensitive elements alone', () => {
 </div>`);
 });
 
-it('reindents CSS inside stylesheet blocks', () => {
+it('reindents CSS inside stylesheet <style> blocks', () => {
   const mangled = `{{ stylesheet }}
+<style>
   .section-header__title {
   font-family: var(--font-heading);
   font-weight: 700;
@@ -159,16 +160,19 @@ it('reindents CSS inside stylesheet blocks', () => {
   @media (min-width: 750px) {
   .product-grid__items--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
+</style>
 {{ endstylesheet }}`;
 
   const expected = `{{ stylesheet }}
-.section-header__title {
-  font-family: var(--font-heading);
-  font-weight: 700;
-}
-@media (min-width: 750px) {
-  .product-grid__items--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
+<style>
+  .section-header__title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+  }
+  @media (min-width: 750px) {
+    .product-grid__items--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>
 {{ endstylesheet }}`;
 
   expect(formatTemplate(mangled)).toBe(expected);
@@ -176,10 +180,13 @@ it('reindents CSS inside stylesheet blocks', () => {
   expect(formatTemplate(formatTemplate(mangled))).toBe(expected);
 });
 
-it('reindents closing tags of whitespace-sensitive elements', () => {
+it('reindents CSS inside style elements', () => {
   const template = `<head>
   <style>
   :root { color: red; }
+.foo {
+color: blue;
+}
 </style>
   {{ if id }}
     <script>
@@ -190,7 +197,10 @@ it('reindents closing tags of whitespace-sensitive elements', () => {
 
   expect(formatTemplate(template)).toBe(`<head>
   <style>
-  :root { color: red; }
+    :root { color: red; }
+    .foo {
+      color: blue;
+    }
   </style>
   {{ if id }}
     <script>

@@ -17,10 +17,9 @@ async function compileStylesheets(
   compiler.pushRaw(
     loc,
     // First `stylesheets` wins; later ones are ignored (same idea as blocks).
+    // Bodies are emitted as-is — authors wrap CSS in `<style>` for IDE highlighting.
     'if(!ss_u++){',
-    's+="<style>";',
     'for(const f_ of ss_)s+=await f_();',
-    's+="</style>";',
     '}',
   );
 }

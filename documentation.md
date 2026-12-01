@@ -125,7 +125,7 @@ Blocks with the same name will automatically overwrite or inherit, and blocks ar
 
 ### **stylesheet / stylesheets**: Co-located CSS
 
-Collect CSS from sections and snippets (Shopify `{% stylesheet %}` analogue) and emit it once in the layout:
+Collect styles from sections and snippets and emit them once in the layout. Put a real `<style>` in the body so the IDE can highlight CSS natively — `stylesheets` does **not** wrap the output:
 
 ```janja
 {{# sections/hero.janja #}}
@@ -134,7 +134,9 @@ Collect CSS from sections and snippets (Shopify `{% stylesheet %}` analogue) and
 {{ endmacro }}
 
 {{ stylesheet }}
+<style>
 .hero { min-height: 24rem; }
+</style>
 {{ endstylesheet }}
 ```
 
@@ -146,7 +148,7 @@ Collect CSS from sections and snippets (Shopify `{% stylesheet %}` analogue) and
 </head>
 ```
 
-`stylesheet` writes nothing in place (convention: put it at the end of the file for readability). `stylesheets` injects one `<style>` with every collected body — place it in the layout `<head>` (after global CSS so cascade order is correct). Any `include` of a section in the page (including `include … with`) collects its stylesheet at compile time; put `{{ stylesheets }}` in the layout.
+`stylesheet` writes nothing in place (convention: put it at the end of the file for readability). `stylesheets` concatenates every collected body as-is — place it in the layout `<head>` (after global CSS so cascade order is correct). Any `include` of a section in the page (including `include … with`) collects its stylesheet at compile time; put `{{ stylesheets }}` in the layout.
 
 ### **macro / caller**: Macro Definition & Invocation
 

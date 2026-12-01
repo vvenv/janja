@@ -20,13 +20,13 @@ const VOID = new Set([
 ]);
 
 /**
- * Mark open/close so the body can be buffered. `pre` / `textarea` / `style`
- * keep whitespace; `script` is reindented as JS (see body buffer below).
+ * Mark open/close so the body can be buffered. `pre` / `textarea` keep
+ * whitespace; `script` / `style` are reindented (see body buffer below).
  */
 const SENSITIVE = new Set(['pre', 'textarea', 'script', 'style']);
 
 /** HTML elements whose bodies are reindented (not left raw). */
-const REINDENT_HTML = new Set(['script']);
+const REINDENT_HTML = new Set(['script', 'style']);
 
 const DIR_OPEN = new Set([
   'if',
@@ -74,8 +74,9 @@ type Piece =
 /**
  * Reindent a template that already had its Janja tags normalised.
  * Only leading whitespace on each line changes; line breaks and
- * intra-line spacing stay put. Content inside pre/textarea/style is left
- * alone; `script` bodies are reindented as JS; `stylesheet` as CSS.
+ * intra-line spacing stay put. Content inside pre/textarea is left alone;
+ * `script` / `style` bodies are brace-reindented; `stylesheet` bodies are
+ * formatted as an HTML fragment (so nested `<style>` gets CSS indent).
  */
 export function indentHtml(source: string, options: HtmlFormatOptions) {
   const tabWidth = options.tabWidth ?? 2;
@@ -85,7 +86,7 @@ export function indentHtml(source: string, options: HtmlFormatOptions) {
 
   let depth = 0;
   let sensitive: string | null = null;
-  /** Raw lines inside a reindented body (`stylesheet` / `script`). */
+  /** Raw lines inside a reindented body (`stylesheet` / `script` / `style`). */
   let bodyBuf: string[] | null = null;
 
   const out: string[] = [];
@@ -113,13 +114,16 @@ export function indentHtml(source: string, options: HtmlFormatOptions) {
     }
 
     if (bodyBuf && closesSensitive && reindentBody) {
-      // stylesheet: same column as the tags; script: one level inside `<script>`.
+      // stylesheet: same column as the tags; script/style: one level inside.
       const baseDepth =
         activeSensitive === 'stylesheet' ? Math.max(0, depth - 1) : depth;
+      const raw = bodyBuf.join(eol);
       const formatted =
         activeSensitive === 'stylesheet'
-          ? indentCss(bodyBuf.join(eol), tabWidth)
-          : indentJs(bodyBuf.join(eol), tabWidth);
+          ? indentHtml(raw, options)
+          : activeSensitive === 'style'
+            ? indentCss(raw, tabWidth)
+            : indentJs(raw, tabWidth);
 
       for (const bodyLine of formatted.split(/\r?\n/)) {
         out.push(bodyLine.length === 0 ? '' : pad.repeat(baseDepth) + bodyLine);
