@@ -25,6 +25,7 @@ export const expTokenTypes: Record<string, ExpTokenType> = {
   in: 'IN',
   ni: 'NI',
   of: 'OF',
+  with: 'WITH',
 
   '+': 'ADD',
   '-': 'SUB',

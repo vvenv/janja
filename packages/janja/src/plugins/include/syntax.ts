@@ -1,4 +1,4 @@
-import type { LitExp } from '../../exp/exp-types';
+import type { Exp, LitExp } from '../../exp/exp-types';
 import { Traversal } from '../../syntax-nodes';
 import type { Loc, Strip } from '../../types';
 
@@ -9,6 +9,7 @@ export class IncludeNode extends Traversal {
     public readonly val: LitExp<string>,
     public readonly loc: Loc,
     public readonly strip: Strip,
+    public readonly withExp: Exp | null = null,
   ) {
     super();
   }

@@ -3,6 +3,7 @@ import { ExpError } from './exp-error';
 import { type ExpToken, ExpTokenizer } from './exp-tokenizer';
 import type {
   BinaryExp,
+  BinaryExpTokenType,
   Exp,
   ExpTokenType,
   IdExp,
@@ -39,6 +40,7 @@ const expTokenPrecedences: Record<ExpTokenType, number> = {
   IN: 40,
   NI: 40,
   OF: 40,
+  WITH: 40,
 
   ADD: 50,
   SUB: 50,
@@ -211,46 +213,13 @@ export class ExpParser implements Pos {
         continue;
       }
 
-      if (
-        token.type === 'AND' ||
-        token.type === 'OR' ||
-        token.type === 'IS' ||
-        token.type === 'EQ' ||
-        token.type === 'NE' ||
-        token.type === 'GT' ||
-        token.type === 'LT' ||
-        token.type === 'GE' ||
-        token.type === 'LE' ||
-        token.type === 'IN' ||
-        token.type === 'NI' ||
-        token.type === 'OF' ||
-        token.type === 'ADD' ||
-        token.type === 'SUB' ||
-        token.type === 'MUL' ||
-        token.type === 'DIV' ||
-        token.type === 'MOD' ||
-        token.type === 'ASSIGN'
-      ) {
+      if (isBinaryOp(token.type)) {
         if (!left) {
           throw new ExpError(`No left operand for "${token.type}"`, token.loc);
         }
 
         if (token.type === 'ASSIGN') {
-          if (left.type === 'SEQ') {
-            if (
-              left.elements.some((el) => el.type !== 'ID' || el.path || el.args)
-            ) {
-              throw new ExpError(
-                'Left operand of assignment must be an identifier or a sequence of identifiers',
-                token.loc,
-              );
-            }
-          } else if (left.type !== 'ID' || left.path || left.args) {
-            throw new ExpError(
-              'Left operand of assignment must be an identifier or a sequence of identifiers',
-              token.loc,
-            );
-          }
+          assertAssignableLeft(left, token);
         }
 
         const right = this.parseExp((t) =>
@@ -391,10 +360,54 @@ export class ExpParser implements Pos {
   }
 }
 
+type InfixBinaryOp = Exclude<BinaryExpTokenType, 'PIPE'>;
+
+const BINARY_OPS = new Set<InfixBinaryOp>([
+  'AND',
+  'OR',
+  'IS',
+  'EQ',
+  'NE',
+  'GT',
+  'LT',
+  'GE',
+  'LE',
+  'IN',
+  'NI',
+  'OF',
+  'WITH',
+  'ADD',
+  'SUB',
+  'MUL',
+  'DIV',
+  'MOD',
+  'ASSIGN',
+]);
+
+function isBinaryOp(type: ExpTokenType): type is InfixBinaryOp {
+  return BINARY_OPS.has(type as InfixBinaryOp);
+}
+
 // Two operands in a row, e.g. `a b`
 function assertNotOperand(token: ExpToken) {
   if (token.type === 'ID' || token.type === 'LIT' || token.type === 'LP') {
     throw new ExpError(`Unexpected "${token.raw ?? token.value}"`, token.loc);
+  }
+}
+
+function assertAssignableLeft(left: Exp, token: ExpToken) {
+  if (left.type === 'SEQ') {
+    if (left.elements.some((el) => el.type !== 'ID' || el.path || el.args)) {
+      throw new ExpError(
+        'Left operand of assignment must be an identifier or a sequence of identifiers',
+        token.loc,
+      );
+    }
+  } else if (left.type !== 'ID' || left.path || left.args) {
+    throw new ExpError(
+      'Left operand of assignment must be an identifier or a sequence of identifiers',
+      token.loc,
+    );
   }
 }
 

@@ -548,11 +548,26 @@ it('symbols', () => {
       {
         "loc": {
           "end": {
-            "column": 43,
+            "column": 46,
             "line": 1,
           },
           "start": {
             "column": 42,
+            "line": 1,
+          },
+        },
+        "raw": "with",
+        "type": "WITH",
+        "value": "with",
+      },
+      {
+        "loc": {
+          "end": {
+            "column": 48,
+            "line": 1,
+          },
+          "start": {
+            "column": 47,
             "line": 1,
           },
         },
@@ -563,11 +578,11 @@ it('symbols', () => {
       {
         "loc": {
           "end": {
-            "column": 45,
+            "column": 50,
             "line": 1,
           },
           "start": {
-            "column": 44,
+            "column": 49,
             "line": 1,
           },
         },
@@ -578,11 +593,11 @@ it('symbols', () => {
       {
         "loc": {
           "end": {
-            "column": 47,
+            "column": 52,
             "line": 1,
           },
           "start": {
-            "column": 46,
+            "column": 51,
             "line": 1,
           },
         },
@@ -593,11 +608,11 @@ it('symbols', () => {
       {
         "loc": {
           "end": {
-            "column": 49,
+            "column": 54,
             "line": 1,
           },
           "start": {
-            "column": 48,
+            "column": 53,
             "line": 1,
           },
         },
@@ -608,11 +623,11 @@ it('symbols', () => {
       {
         "loc": {
           "end": {
-            "column": 51,
+            "column": 56,
             "line": 1,
           },
           "start": {
-            "column": 50,
+            "column": 55,
             "line": 1,
           },
         },
@@ -623,32 +638,17 @@ it('symbols', () => {
       {
         "loc": {
           "end": {
-            "column": 54,
+            "column": 59,
             "line": 1,
           },
           "start": {
-            "column": 52,
+            "column": 57,
             "line": 1,
           },
         },
         "raw": "if",
         "type": "IF",
         "value": "if",
-      },
-      {
-        "loc": {
-          "end": {
-            "column": 59,
-            "line": 1,
-          },
-          "start": {
-            "column": 55,
-            "line": 1,
-          },
-        },
-        "raw": "else",
-        "type": "ELSE",
-        "value": "else",
       },
       {
         "loc": {
@@ -661,6 +661,21 @@ it('symbols', () => {
             "line": 1,
           },
         },
+        "raw": "else",
+        "type": "ELSE",
+        "value": "else",
+      },
+      {
+        "loc": {
+          "end": {
+            "column": 69,
+            "line": 1,
+          },
+          "start": {
+            "column": 65,
+            "line": 1,
+          },
+        },
         "raw": "true",
         "type": "LIT",
         "value": true,
@@ -668,11 +683,11 @@ it('symbols', () => {
       {
         "loc": {
           "end": {
-            "column": 70,
+            "column": 75,
             "line": 1,
           },
           "start": {
-            "column": 65,
+            "column": 70,
             "line": 1,
           },
         },
@@ -683,11 +698,11 @@ it('symbols', () => {
       {
         "loc": {
           "end": {
-            "column": 75,
+            "column": 80,
             "line": 1,
           },
           "start": {
-            "column": 71,
+            "column": 76,
             "line": 1,
           },
         },
@@ -698,11 +713,11 @@ it('symbols', () => {
       {
         "loc": {
           "end": {
-            "column": 85,
+            "column": 90,
             "line": 1,
           },
           "start": {
-            "column": 76,
+            "column": 81,
             "line": 1,
           },
         },
@@ -713,11 +728,11 @@ it('symbols', () => {
       {
         "loc": {
           "end": {
-            "column": 87,
+            "column": 92,
             "line": 1,
           },
           "start": {
-            "column": 86,
+            "column": 91,
             "line": 1,
           },
         },
@@ -728,11 +743,11 @@ it('symbols', () => {
       {
         "loc": {
           "end": {
-            "column": 89,
+            "column": 94,
             "line": 1,
           },
           "start": {
-            "column": 88,
+            "column": 93,
             "line": 1,
           },
         },
@@ -743,11 +758,11 @@ it('symbols', () => {
       {
         "loc": {
           "end": {
-            "column": 91,
+            "column": 96,
             "line": 1,
           },
           "start": {
-            "column": 90,
+            "column": 95,
             "line": 1,
           },
         },
@@ -758,11 +773,11 @@ it('symbols', () => {
       {
         "loc": {
           "end": {
-            "column": 93,
+            "column": 98,
             "line": 1,
           },
           "start": {
-            "column": 92,
+            "column": 97,
             "line": 1,
           },
         },
@@ -773,11 +788,11 @@ it('symbols', () => {
       {
         "loc": {
           "end": {
-            "column": 95,
+            "column": 100,
             "line": 1,
           },
           "start": {
-            "column": 94,
+            "column": 99,
             "line": 1,
           },
         },
@@ -788,11 +803,11 @@ it('symbols', () => {
       {
         "loc": {
           "end": {
-            "column": 97,
+            "column": 102,
             "line": 1,
           },
           "start": {
-            "column": 96,
+            "column": 101,
             "line": 1,
           },
         },

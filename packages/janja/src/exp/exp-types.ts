@@ -14,6 +14,7 @@ export type BinaryExpTokenType =
   | 'IN'
   | 'NI'
   | 'OF'
+  | 'WITH'
   | 'ADD'
   | 'SUB'
   | 'MUL'

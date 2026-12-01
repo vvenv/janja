@@ -23,6 +23,7 @@ const expTokenOperators: Partial<Record<ExpTokenType, string>> = {
   IN: 'in',
   NI: 'ni',
   OF: 'of',
+  WITH: 'with',
   ADD: '+',
   SUB: '-',
   MUL: '*',
@@ -65,6 +66,7 @@ export class ExpFormatter {
       case 'IN':
       case 'NI':
       case 'OF':
+      case 'WITH':
       case 'ADD':
       case 'SUB':
       case 'MUL':

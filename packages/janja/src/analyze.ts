@@ -119,6 +119,10 @@ class Analyzer {
 
         break;
       case 'INCLUDE':
+        if (node.withExp) {
+          this.exp(node.withExp, scope);
+        }
+
         await this.include(node.val.value, scope);
 
         break;

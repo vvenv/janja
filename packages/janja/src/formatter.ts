@@ -1,4 +1,5 @@
 import { ExpFormatter } from './exp/exp-formatter';
+import type { Exp } from './exp/exp-types';
 import type { SyntaxNode } from './syntax-nodes';
 import { type FormatterOptions, TokenType } from './types';
 
@@ -36,6 +37,11 @@ export class Formatter {
       } else {
         arr.push(this.expFormatter.format(node.val));
       }
+    }
+
+    if ('withExp' in node && node.withExp) {
+      arr.push(' with ');
+      arr.push(this.expFormatter.format(node.withExp as Exp));
     }
 
     if (node.type !== TokenType.TEXT) {

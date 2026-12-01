@@ -24,6 +24,7 @@ const expTokenOperators: Record<ExpTokenType, string> = {
   IN: ' in ',
   NI: ' in ',
   OF: ' of ',
+  WITH: ' with ',
   ADD: '+',
   SUB: '-',
   MUL: '*',

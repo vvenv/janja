@@ -30,6 +30,9 @@ const DIR_OPEN = new Set([
   'stylesheet',
 ]);
 
+/** Directives whose bodies keep leading whitespace (like `<style>`). */
+const DIR_SENSITIVE = new Set(['stylesheet']);
+
 const DIR_MID = new Set(['else', 'elif', 'elseif', 'elsif']);
 
 const DIR_CLOSE = new Set([
@@ -237,7 +240,15 @@ function readDirective(
   }
 
   if (DIR_CLOSE.has(name)) {
-    return { end, piece: { kind: 'close' } };
+    const base = name.startsWith('end') ? name.slice(3) : name;
+
+    return {
+      end,
+      piece: {
+        kind: 'close',
+        sensitive: DIR_SENSITIVE.has(base) ? base : undefined,
+      },
+    };
   }
 
   if (DIR_MID.has(name)) {
@@ -245,7 +256,13 @@ function readDirective(
   }
 
   if (DIR_OPEN.has(name)) {
-    return { end, piece: { kind: 'open' } };
+    return {
+      end,
+      piece: {
+        kind: 'open',
+        sensitive: DIR_SENSITIVE.has(name) ? name : undefined,
+      },
+    };
   }
 
   return { end };

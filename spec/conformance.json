@@ -838,12 +838,61 @@
           "error": "\"include\" requires expression"
         },
         {
+          "template": "{{ include section with x }}",
+          "error": "\"include\" expects \"path\" or \"path\" with expr"
+        },
+        {
           "template": "{{ include \"loop\" }}",
           "error": "Includes of \"loop\" are nested too deeply",
           "files": {
             "loop": "x{{ include \"loop\" }}"
           },
           "note": "an include cycle that never ends is a render error"
+        },
+        {
+          "template": "{{ include \"part\" with section }}",
+          "data": { "brand": "Shop", "section": { "settings": { "title": "Hi" } } },
+          "output": "Shop:Hi",
+          "files": {
+            "part": "{{= brand }}:{{= settings.title }}"
+          },
+          "note": "include with merges expr properties onto the surrounding scope"
+        },
+        {
+          "template": "{{ include \"part\" with section }}",
+          "data": { "title": "outer", "section": { "title": "inner" } },
+          "output": "inner",
+          "files": {
+            "part": "{{= title }}"
+          },
+          "note": "with properties override surrounding names"
+        },
+        {
+          "template": "{{ for section of sections }}{{ include \"part\" with section }}{{ endfor }}",
+          "data": {
+            "brand": "X",
+            "sections": [
+              { "settings": { "title": "A" } },
+              { "settings": { "title": "B" } }
+            ]
+          },
+          "output": "[X:A][X:B]",
+          "files": {
+            "part": "[{{= brand }}:{{= settings.title }}]"
+          },
+          "note": "include with inside a loop sees both loop-merged section fields and outer names"
+        },
+        {
+          "template": "{{ for section of sections }}{{ include \"part\" }}{{ endfor }}",
+          "data": {
+            "brand": "X",
+            "sections": [{ "settings": { "title": "A" } }]
+          },
+          "output": "X:",
+          "files": {
+            "part": "{{= brand }}:{{= settings.title if settings else \"\" }}"
+          },
+          "note": "plain include still ignores loop variables"
         }
       ]
     },

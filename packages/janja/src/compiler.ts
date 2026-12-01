@@ -1,6 +1,7 @@
 import type { LRUCache } from './cache';
 import { CompileError } from './compile-error';
 import { Context } from './context';
+import { CONTEXT, TOP_CONTEXT } from './param-names';
 import { Parser } from './parser';
 import type { BlockNode } from './plugins/block/syntax';
 import type { IncludeNode } from './plugins/include/syntax';
@@ -179,12 +180,20 @@ export class Compiler extends Context {
           (this.options as RendererOptions).security,
         );
 
-        this.pushRaw(null, 'let d_=0;', 'const p={');
+        // Alias the render data before partials shadow `c` with their argument.
+        this.pushRaw(
+          null,
+          `const ${TOP_CONTEXT}=${CONTEXT};`,
+          'let d_=0;',
+          'const p={',
+        );
 
         for (const [path, code] of this.partials) {
           this.pushRaw(
             null,
-            `${JSON.stringify(path)}:async()=>{`,
+            // Partials take the context they should render with: plain include
+            // passes the top-level `tc_`; `include … with` passes a merged scope.
+            `${JSON.stringify(path)}:async(c)=>{`,
             `if(d_>=${maxIncludeDepth})throw new Error(${JSON.stringify(`Includes of ${JSON.stringify(path)} are nested too deeply`)});`,
             'd_++;',
             'try{return await(async()=>{',

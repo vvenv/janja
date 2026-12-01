@@ -8,7 +8,10 @@
 
 ```janja
 {{ include "template" }}
+{{ include "sections/header" with section }}
 ```
+
+不带 `with` 时，被包含模板只见**顶层** context（看不见循环变量）。带 `with expr` 时，在**当前**作用域上合并 `expr` 的属性（同名以 `expr` 为准）。与块级 `{{ with }}` 不同：不会丢掉外层名字，因此 section 既能用 `section` 带来的 `settings.*`，也能用页面全局变量。
 
 ### **if / elif / else**：条件判断
 
@@ -77,7 +80,7 @@
 </head>
 ```
 
-`stylesheet` 在原处不输出（约定写在文件末尾，便于阅读）；`stylesheets` 生成一个 `<style>`，放在 layout 的 `<head>`（全局 CSS 之后，保证层叠顺序）。先 `include` section（注册 macro 与样式），再渲染带 `{{ stylesheets }}` 的 layout。
+`stylesheet` 在原处不输出（约定写在文件末尾，便于阅读）；`stylesheets` 生成一个 `<style>`，放在 layout 的 `<head>`（全局 CSS 之后，保证层叠顺序）。页面里 `include` 过的 section（含 `include … with`）会在编译期收集样式；layout 里放 `{{ stylesheets }}` 即可。
 
 ### **macro / caller**：宏定义与调用
 

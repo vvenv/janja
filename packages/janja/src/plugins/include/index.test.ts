@@ -59,6 +59,7 @@ it('include', async () => {
             "type": "LIT",
             "value": "head",
           },
+          "withExp": null,
         },
         IncludeNode {
           "body": undefined,
@@ -92,6 +93,7 @@ it('include', async () => {
             "type": "LIT",
             "value": "empty",
           },
+          "withExp": null,
         },
         IncludeNode {
           "body": undefined,
@@ -125,6 +127,7 @@ it('include', async () => {
             "type": "LIT",
             "value": "body",
           },
+          "withExp": null,
         },
       ],
       "loc": {

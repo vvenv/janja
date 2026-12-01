@@ -20,6 +20,9 @@ it('normalises spacing inside tags', () => {
     formatTemplate("{{ include   'part' }}{{set x=fn(1,'a')}}", tagsOnly),
   ).toBe('{{ include "part" }}{{ set x = fn(1, "a") }}');
   expect(
+    formatTemplate('{{ include  "part"  with  section.settings }}', tagsOnly),
+  ).toBe('{{ include "part" with section.settings }}');
+  expect(
     formatTemplate('{{macro m(a,b=1)}}{{caller}}{{endmacro}}', tagsOnly),
   ).toBe('{{ macro m(a, b = 1) }}{{ caller }}{{ endmacro }}');
   expect(formatTemplate('{{= "y"   if t   else "n"}}', tagsOnly)).toBe(
@@ -145,6 +148,21 @@ it('leaves whitespace-sensitive elements alone', () => {
     line two
   </pre>
 </div>`);
+});
+
+it('preserves CSS indent inside stylesheet blocks', () => {
+  const template = `{{ stylesheet }}
+.section-header__title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+@media (min-width: 750px) {
+  .product-grid__items--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+{{ endstylesheet }}`;
+
+  expect(formatTemplate(template)).toBe(template);
+  expect(formatTemplate(formatTemplate(template))).toBe(template);
 });
 
 it('reindents closing tags of whitespace-sensitive elements', () => {

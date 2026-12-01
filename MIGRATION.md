@@ -81,6 +81,14 @@ Caller / call blocks: `{{ call name(...) }}…{{ endcall }}` with `{{ caller }}`
 
 `{% include "partial.html" %}` → `{{ include "partial.html" }}`. Paths go through the renderer’s `loader`; confine the loader yourself for untrusted names.
 
+To pass locals into a partial (Jinja/Nunjucks context, Liquid `{% render %}` args), use merge include:
+
+```janja
+{{ include "sections/header" with section }}
+```
+
+The partial sees the surrounding scope plus the properties of `section`. Plain `include` still only sees the top-level context.
+
 ### Expressions
 
 Janja expressions are **not** Python/JS. Use word operators: `and` `or` `not` `eq` `ne` `gt` `ge` `lt` `le` `in` `ni`. There are no array/object literals in templates — pass them as data.
@@ -97,7 +105,7 @@ Janja expressions are **not** Python/JS. Use word operators: `and` `or` `not` `e
 | `{{> partial}}`                    | `{{ include "partial" }}`                  |
 | `{{#with user}}…{{/with}}`         | `{{ with user }}…{{ endwith }}`            |
 | Helpers                            | filters (`\| name`) or context functions   |
-| Partials with hash args            | macros or pass data into `include` context |
+| Partials with hash args            | `{{ include "x" with obj }}` or macros |
 
 Handlebars helpers become either:
 

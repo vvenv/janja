@@ -160,9 +160,10 @@ A macro is a named, parameterised piece of template. `call` invokes it and write
 
 ```janja
 {{ include "path" }}
+{{ include "path" with expr }}
 ```
 
-Renders another template in place. The path is a string literal handed to the renderer's `loader`; what it means is up to the loader. The included template sees the top-level context of the including template, including names assigned at the top level before the `include`. A template may include itself, directly or through other templates; includes nested more than 100 levels deep are an error when the template is rendered, which is what an include cycle that never ends runs into. A template that cannot be loaded is an error.
+Renders another template in place. The path is a string literal handed to the renderer's `loader`; what it means is up to the loader. Without `with`, the included template sees the top-level context of the including template, including names assigned at the top level before the `include` — not names from a surrounding `for` or `with` block. With `with expr`, `expr` is evaluated in the surrounding scope and the included template runs in a new scope that is the surrounding scope's names overlaid with the properties of that value (the value wins on a name clash). This is the opposite of the `with` *directive*, which replaces the scope with only the value's properties. A template may include itself, directly or through other templates; includes nested more than 100 levels deep are an error when the template is rendered, which is what an include cycle that never ends runs into. A template that cannot be loaded is an error. The expression must be `"path"` or `"path" with expr`; anything else is a compile error.
 
 ### 5.8 `block` and `super`
 

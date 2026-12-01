@@ -74,7 +74,10 @@ Pass the same options as the renderer (custom delimiters, filters, plugins) as t
 
 ```janja
 {{ include "template" }}
+{{ include "sections/header" with section }}
 ```
+
+Without `with`, the included template sees the **top-level** context only (not loop variables). With `with expr`, it sees the **surrounding** scope merged with the properties of `expr` (`expr` wins on clashes). Unlike the `with` *directive*, this does not drop outer names — so a section partial can use both `settings.*` from `section` and page globals like `brand_name`.
 
 ### **if / elif / else**: Conditional Statements
 
@@ -143,7 +146,7 @@ Collect CSS from sections and snippets (Shopify `{% stylesheet %}` analogue) and
 </head>
 ```
 
-`stylesheet` writes nothing in place (convention: put it at the end of the file for readability). `stylesheets` injects one `<style>` with every collected body — place it in the layout `<head>` (after global CSS so cascade order is correct). Include the section (so its macros and stylesheets are registered) before rendering the layout that contains `{{ stylesheets }}`.
+`stylesheet` writes nothing in place (convention: put it at the end of the file for readability). `stylesheets` injects one `<style>` with every collected body — place it in the layout `<head>` (after global CSS so cascade order is correct). Any `include` of a section in the page (including `include … with`) collects its stylesheet at compile time; put `{{ stylesheets }}` in the layout.
 
 ### **macro / caller**: Macro Definition & Invocation
 
