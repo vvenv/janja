@@ -1,6 +1,6 @@
 {
   "name": "janja-express",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Janja view engine for Express",
   "type": "module",
   "license": "MIT",

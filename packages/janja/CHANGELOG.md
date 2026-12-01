@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.3.0](https://github.com/vvenv/janja/compare/janja-v4.2.0...janja-v4.3.0) (2026-12-01)
+
+
+### Features
+
+* **include:** introduce `include ... with` syntax for scoped context ([2bbcdb7](https://github.com/vvenv/janja/commit/2bbcdb7067b2ab766b44896c6769449a17e9606a))
+
 ## [4.2.0](https://github.com/vvenv/janja/compare/janja-v4.1.0...janja-v4.2.0) (2026-12-01)
 
 
