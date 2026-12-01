@@ -25,10 +25,13 @@
   },
   "categories": [
     "Programming Languages",
-    "Linters"
+    "Linters",
+    "Formatters"
   ],
   "main": "./dist/extension.cjs",
-  "activationEvents": [],
+  "activationEvents": [
+    "onLanguage:janja"
+  ],
   "contributes": {
     "languages": [
       {
@@ -59,8 +62,15 @@
           "text.html.janja"
         ]
       }
-    ]
+    ],
+    "configurationDefaults": {
+      "[janja]": {
+        "editor.defaultFormatter": "vvenv.vscode-janja",
+        "editor.formatOnSave": true
+      }
+    }
   },
+
   "scripts": {
     "build": "rm -rf dist && rollup -c",
     "package": "cp ../../LICENSE . && pnpm dlx @vscode/vsce@3 package --no-dependencies --out janja.vsix",
