@@ -4,7 +4,7 @@ import { Context } from './context';
 import { CONTEXT, TOP_CONTEXT } from './param-names';
 import { Parser } from './parser';
 import type { BlockNode } from './plugins/block/syntax';
-import type { IncludeNode } from './plugins/include/syntax';
+import { IncludeNode, isStringLit } from './plugins/include/syntax';
 import type { StylesheetNode } from './plugins/stylesheet/syntax';
 import { resolveSecurityLimits } from './security';
 import type { Mapping } from './source-map';
@@ -12,9 +12,15 @@ import type { RootNode, SyntaxNode } from './syntax-nodes';
 import type {
   CompilerFn,
   CompilerOptions,
+  Loc,
   RendererOptions,
   Script,
 } from './types';
+
+const PRELOAD_LOC: Loc = {
+  start: { line: 1, column: 1 },
+  end: { line: 1, column: 1 },
+};
 
 export interface CompiledTemplate {
   code: string;
@@ -56,6 +62,7 @@ export function optionsFingerprint(options: Required<CompilerOptions>) {
       directiveClose,
       outputOpen,
       outputClose,
+      preloadIncludes,
     } = options;
 
     // Limits that change the generated code must bust the compile cache
@@ -74,6 +81,7 @@ export function optionsFingerprint(options: Required<CompilerOptions>) {
       maxIncludeDepth,
       maxLoopIterations ?? null,
       maxCallDepth ?? null,
+      preloadIncludes,
     ]);
     fingerprints.set(options, fingerprint);
   }
@@ -105,6 +113,9 @@ export class Compiler extends Context {
   private cache?: LRUCache<CompiledTemplate>;
 
   private compiled?: CompiledTemplate;
+
+  /** True when the template uses a non-literal include path. */
+  private hasDynamicInclude = false;
 
   /**
    * Whether the code being generated may write output to the stream. True
@@ -138,6 +149,7 @@ export class Compiler extends Context {
     this.stylesheets = stylesheets;
     this.stylesheetKey = stylesheetKey;
     this.sources = sources;
+    this.hasDynamicInclude = false;
 
     // Generate cache key from template and options
     const cacheKey = this.generateCacheKey(template);
@@ -175,7 +187,7 @@ export class Compiler extends Context {
     await this.parseTemplates();
 
     if (this.isRoot) {
-      if (this.partials.size) {
+      if (this.partials.size || this.hasDynamicInclude) {
         const { maxIncludeDepth } = resolveSecurityLimits(
           (this.options as RendererOptions).security,
         );
@@ -321,6 +333,25 @@ export class Compiler extends Context {
   private async parseTemplates() {
     const { partials, blocks, stylesheets } = this.collectPartialsAndBlocks();
 
+    if (this.isRoot) {
+      for (const path of this.options.preloadIncludes) {
+        if (!partials.has(path)) {
+          partials.set(
+            path,
+            new IncludeNode(
+              {
+                type: 'LIT',
+                value: path,
+                loc: PRELOAD_LOC,
+              },
+              PRELOAD_LOC,
+              { before: false, after: false },
+            ),
+          );
+        }
+      }
+    }
+
     for (const [path, node] of partials) {
       if (!this.partials.has(path)) {
         let template: string | undefined;
@@ -373,8 +404,14 @@ export class Compiler extends Context {
 
     const traverse = (node: SyntaxNode) => {
       if (node.type === 'INCLUDE') {
-        if (!partials.has((node as IncludeNode).val.value)) {
-          partials.set((node as IncludeNode).val.value, node as IncludeNode);
+        const include = node as IncludeNode;
+
+        if (isStringLit(include.val)) {
+          if (!partials.has(include.val.value)) {
+            partials.set(include.val.value, include);
+          }
+        } else {
+          this.hasDynamicInclude = true;
         }
       }
 

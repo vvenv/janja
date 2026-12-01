@@ -9,7 +9,10 @@
 ```janja
 {{ include "template" }}
 {{ include "sections/header" with section }}
+{{ include "sections/" + section.type with section }}
 ```
+
+`path` 可以是任意求值为字符串的表达式。字符串字面量会在编译期解析；动态路径在渲染时查同一张 partial 表——通过 `preloadIncludes` 预编译候选路径，才能解析到，其 `stylesheet` 才会进入 `{{ stylesheets }}`。
 
 不带 `with` 时，被包含模板只见**顶层** context（看不见循环变量）。带 `with expr` 时，在**当前**作用域上合并 `expr` 的属性（同名以 `expr` 为准）。与块级 `{{ with }}` 不同：不会丢掉外层名字，因此 section 既能用 `section` 带来的 `settings.*`，也能用页面全局变量。
 
@@ -82,7 +85,7 @@
 </head>
 ```
 
-`stylesheet` 在原处不输出（约定写在文件末尾，便于阅读）；`stylesheets` 按收集顺序原样拼接各 body，放在 layout 的 `<head>`（全局 CSS 之后，保证层叠顺序）。页面里 `include` 过的 section（含 `include … with`）会在编译期收集样式；layout 里放 `{{ stylesheets }}` 即可。
+`stylesheet` 在原处不输出（约定写在文件末尾，便于阅读）；`stylesheets` 按收集顺序原样拼接各 body，放在 layout 的 `<head>`（全局 CSS 之后，保证层叠顺序）。页面里静态 `include` 过的 section，以及 `preloadIncludes` 列出的路径，会在编译期收集样式；layout 里放 `{{ stylesheets }}` 即可。
 
 ### **macro / caller**：宏定义与调用
 

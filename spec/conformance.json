@@ -838,10 +838,6 @@
           "error": "\"include\" requires expression"
         },
         {
-          "template": "{{ include section with x }}",
-          "error": "\"include\" expects \"path\" or \"path\" with expr"
-        },
-        {
           "template": "{{ include \"loop\" }}",
           "error": "Includes of \"loop\" are nested too deeply",
           "files": {
@@ -893,6 +889,31 @@
             "part": "{{= brand }}:{{= settings.title if settings else \"\" }}"
           },
           "note": "plain include still ignores loop variables"
+        },
+        {
+          "template": "{{ for section of sections }}{{ include \"sections/\" + section.type with section }}{{ endfor }}",
+          "data": {
+            "brand": "X",
+            "sections": [
+              { "type": "hero", "settings": { "title": "A" } },
+              { "type": "grid", "settings": { "title": "B" } }
+            ]
+          },
+          "options": {
+            "preloadIncludes": ["sections/hero", "sections/grid"]
+          },
+          "output": "[X:A][X:B]",
+          "files": {
+            "sections/hero": "[{{= brand }}:{{= settings.title }}]",
+            "sections/grid": "[{{= brand }}:{{= settings.title }}]"
+          },
+          "note": "path may be an expression; preloadIncludes makes candidates available"
+        },
+        {
+          "template": "{{ include path }}",
+          "data": { "path": "missing" },
+          "output": "",
+          "note": "a dynamic path that is not preloaded renders empty"
         }
       ]
     },

@@ -119,11 +119,15 @@ class Analyzer {
 
         break;
       case 'INCLUDE':
+        this.exp(node.val, scope);
+
         if (node.withExp) {
           this.exp(node.withExp, scope);
         }
 
-        await this.include(node.val.value, scope);
+        if (node.val.type === 'LIT' && typeof node.val.value === 'string') {
+          await this.include(node.val.value, scope);
+        }
 
         break;
       default:

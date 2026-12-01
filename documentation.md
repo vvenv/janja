@@ -75,7 +75,10 @@ Pass the same options as the renderer (custom delimiters, filters, plugins) as t
 ```janja
 {{ include "template" }}
 {{ include "sections/header" with section }}
+{{ include "sections/" + section.type with section }}
 ```
+
+`path` may be any expression that evaluates to a string. String literals are compiled ahead of time; dynamic paths look up the same partial table at render time — pass candidates via `preloadIncludes` so they resolve and so their `stylesheet` bodies are collected for `{{ stylesheets }}`.
 
 Without `with`, the included template sees the **top-level** context only (not loop variables). With `with expr`, it sees the **surrounding** scope merged with the properties of `expr` (`expr` wins on clashes). Unlike the `with` *directive*, this does not drop outer names — so a section partial can use both `settings.*` from `section` and page globals like `brand_name`.
 

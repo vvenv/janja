@@ -129,6 +129,12 @@ export interface CompilerOptions extends ParserOptions {
   trimWhitespace?: boolean;
   stripComments?: boolean;
   loader?: (path: string) => Promise<string>;
+  /**
+   * Paths compiled into the partial table for every root template, so
+   * `{{ include expr }}` can resolve them at render time and their
+   * `stylesheet` bodies are collected for `{{ stylesheets }}`.
+   */
+  preloadIncludes?: string[];
 }
 
 export interface FormatterOptions extends ParserOptions {

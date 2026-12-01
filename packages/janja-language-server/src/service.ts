@@ -40,7 +40,7 @@ const directives: Completion[] = [
   ['break', 'break'],
   ['continue', 'continue'],
   ['set', 'set ${1:name} = ${2:value}'],
-  ['include', 'include "${1:path}"'],
+  ['include', 'include "${1:path}"$0'],
   ['block', 'block ${1:name} }}$0{{ endblock'],
   ['endblock', 'endblock'],
   ['super', 'super'],
@@ -161,7 +161,7 @@ const directiveDocs: Record<string, string> = {
   for: '`{{ for item of items }}...{{ else }}...{{ endfor }}`\n\nIterates arrays, strings and other iterables. `loop.index`, `loop.first` and `loop.last` are available in the body; `else` renders when there is nothing to iterate.',
   set: '`{{ set name = expression }}`\n\nAssigns in the current scope. `{{ set (a, b) = value }}` reads properties.',
   include:
-    '`{{ include "path" }}`\n\nRenders another template in place, loaded through the `loader` option.',
+    '`{{ include path }}` / `{{ include path with expr }}`\n\nRenders another template in place. `path` may be a string literal or any expression; dynamic paths need `preloadIncludes`.',
   block:
     '`{{ block name }}...{{ endblock }}`\n\nA replaceable region. The last definition of a name is rendered where the block first appears; `{{ super }}` renders the definition it replaced.',
   macro:

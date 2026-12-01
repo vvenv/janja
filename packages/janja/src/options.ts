@@ -31,6 +31,7 @@ export const compilerOptions: Required<CompilerOptions> = {
   trimWhitespace: false,
   stripComments: false,
   loader: async () => '',
+  preloadIncludes: [],
 };
 
 export const renderOptions: Required<RendererOptions> = {

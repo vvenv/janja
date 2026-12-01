@@ -147,7 +147,7 @@ A macro is a named, parameterised piece of template. `call` invokes it, and the 
 
 ## Includes and Layouts
 
-`{{ include "path" }}` renders another template in place; the renderer's `loader` decides what the path means. Blocks implement layouts: a page includes its layout first, and then redefines the blocks it wants to replace. `{{ super }}` renders the definition that was replaced.
+`{{ include path }}` renders another template in place; `path` may be a string literal or any expression that evaluates to a string. The renderer's `loader` decides what the path means. Dynamic paths need matching entries in `preloadIncludes` (also used so their stylesheets are collected). Blocks implement layouts: a page includes its layout first, and then redefines the blocks it wants to replace. `{{ super }}` renders the definition that was replaced.
 
 ::: code-group
 
