@@ -110,7 +110,8 @@ it('reindents HTML and block directives', () => {
 
   const formatted = formatTemplate(messy);
 
-  expect(formatted).toBe(`<section class="hero hero--{{= settings.h | fallback("m") }}">
+  expect(formatted)
+    .toBe(`<section class="hero hero--{{= settings.h | fallback("m") }}">
   {{ if settings.image_url }}
     <div class="hero__media">
       <img src="{{= settings.image_url }}" alt="" />
@@ -151,7 +152,8 @@ it('does not break apart tags inside HTML attributes', () => {
   <p>hi</p>
 </section>`;
 
-  expect(formatTemplate(template)).toBe(`<section class="x{{ if on }} is-on{{ endif }}">
+  expect(formatTemplate(template))
+    .toBe(`<section class="x{{ if on }} is-on{{ endif }}">
   <p>hi</p>
 </section>`);
 });
