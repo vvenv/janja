@@ -1,5 +1,15 @@
 # Changelog
 
+## [4.4.0](https://github.com/vvenv/janja/compare/janja-v4.3.0...janja-v4.4.0) (2026-12-01)
+
+
+### Features
+
+* **format:** add JS reindentation for script elements ([3f928aa](https://github.com/vvenv/janja/commit/3f928aa4332eb7cc65e168084037145d4e618c60))
+* **format:** enhance CSS reindentation within stylesheet blocks ([1bd1c63](https://github.com/vvenv/janja/commit/1bd1c6382915cd01500f4916572ac5f9e76a702d))
+* **include:** enhance dynamic path handling in `include` directive ([a8f6803](https://github.com/vvenv/janja/commit/a8f6803bef0690eab69add32890f0896b2aabbdc))
+* **stylesheet:** enhance stylesheet handling and reindentation ([17a0c4e](https://github.com/vvenv/janja/commit/17a0c4e5e3a0b68767cf3f96489796615ed8f1d9))
+
 ## [4.3.0](https://github.com/vvenv/janja/compare/janja-v4.2.0...janja-v4.3.0) (2026-12-01)
 
 

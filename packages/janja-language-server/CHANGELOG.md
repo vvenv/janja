@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.1.6](https://github.com/vvenv/janja/compare/janja-language-server-v0.1.5...janja-language-server-v0.1.6) (2026-12-01)
+
+
+### Features
+
+* **include:** enhance dynamic path handling in `include` directive ([a8f6803](https://github.com/vvenv/janja/commit/a8f6803bef0690eab69add32890f0896b2aabbdc))
+* **stylesheet:** enhance stylesheet handling and reindentation ([17a0c4e](https://github.com/vvenv/janja/commit/17a0c4e5e3a0b68767cf3f96489796615ed8f1d9))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * janja bumped to 4.4.0
+
 ## [0.1.5](https://github.com/vvenv/janja/compare/janja-language-server-v0.1.4...janja-language-server-v0.1.5) (2026-12-01)
 
 
