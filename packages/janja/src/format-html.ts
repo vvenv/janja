@@ -1,3 +1,5 @@
+import { indentCss } from './format-css';
+
 /** HTML void elements — never take children, so they do not change indent. */
 const VOID = new Set([
   'area',
@@ -67,6 +69,7 @@ type Piece =
  * Only leading whitespace on each line changes; line breaks and
  * intra-line spacing stay put. Content inside pre/textarea/script/style
  * is left alone; the closing tag of those elements is still reindented.
+ * `stylesheet` bodies are reindented as CSS (brace depth), not as HTML.
  */
 export function indentHtml(source: string, options: HtmlFormatOptions) {
   const tabWidth = options.tabWidth ?? 2;
@@ -76,6 +79,8 @@ export function indentHtml(source: string, options: HtmlFormatOptions) {
 
   let depth = 0;
   let sensitive: string | null = null;
+  /** Raw lines accumulated inside `{{ stylesheet }}` … `{{ endstylesheet }}`. */
+  let stylesheetBuf: string[] | null = null;
 
   const out: string[] = [];
 
@@ -91,7 +96,24 @@ export function indentHtml(source: string, options: HtmlFormatOptions) {
           piece.kind === 'close' && piece.sensitive === activeSensitive,
       );
 
-    if (sensitive && !closesSensitive) {
+    if (sensitive === 'stylesheet' && !closesSensitive) {
+      (stylesheetBuf ??= []).push(line);
+      applyDepth(pieces);
+
+      continue;
+    }
+
+    if (stylesheetBuf && closesSensitive && activeSensitive === 'stylesheet') {
+      // CSS sits at the same column as `{{ stylesheet }}`, not one level in.
+      const baseDepth = Math.max(0, depth - 1);
+      const formatted = indentCss(stylesheetBuf.join(eol), tabWidth);
+
+      for (const cssLine of formatted.split(/\r?\n/)) {
+        out.push(cssLine.length === 0 ? '' : pad.repeat(baseDepth) + cssLine);
+      }
+
+      stylesheetBuf = null;
+    } else if (sensitive && !closesSensitive) {
       out.push(line);
       applyDepth(pieces);
 

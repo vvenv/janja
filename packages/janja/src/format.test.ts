@@ -150,8 +150,18 @@ it('leaves whitespace-sensitive elements alone', () => {
 </div>`);
 });
 
-it('preserves CSS indent inside stylesheet blocks', () => {
-  const template = `{{ stylesheet }}
+it('reindents CSS inside stylesheet blocks', () => {
+  const mangled = `{{ stylesheet }}
+  .section-header__title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  }
+  @media (min-width: 750px) {
+  .product-grid__items--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+{{ endstylesheet }}`;
+
+  const expected = `{{ stylesheet }}
 .section-header__title {
   font-family: var(--font-heading);
   font-weight: 700;
@@ -161,8 +171,9 @@ it('preserves CSS indent inside stylesheet blocks', () => {
 }
 {{ endstylesheet }}`;
 
-  expect(formatTemplate(template)).toBe(template);
-  expect(formatTemplate(formatTemplate(template))).toBe(template);
+  expect(formatTemplate(mangled)).toBe(expected);
+  expect(formatTemplate(expected)).toBe(expected);
+  expect(formatTemplate(formatTemplate(mangled))).toBe(expected);
 });
 
 it('reindents closing tags of whitespace-sensitive elements', () => {
