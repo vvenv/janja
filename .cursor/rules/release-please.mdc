@@ -1,0 +1,25 @@
+---
+description: Do not hand-edit releases; release-please owns versions and changelogs
+alwaysApply: true
+---
+
+# Release ownership (release-please)
+
+This repo uses **release-please** (`.github/workflows/release-please.yml`, `release-please-config.json`). CI owns version bumps, changelogs, tags, and publish PRs.
+
+## Never edit in feature / fix commits
+
+- `packages/*/package.json` → `"version"`
+- `packages/*/CHANGELOG.md`
+- `.release-please-manifest.json`
+- Fake release commits (`chore: release …`) or hand-written changelog sections that mimic release-please
+
+## Do instead
+
+- Land behavior changes only; use [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `feat!:`, …).
+- Let release-please open/update the Release PR after push to `main`; merging that PR is what bumps versions and writes changelogs.
+- If asked to “release” or “bump version”, point at that flow — do not bump locally unless the user explicitly overrides this rule.
+
+## Exception
+
+Only touch those files when the user clearly asks to fix release-please drift or to manually intervene after a broken release PR.

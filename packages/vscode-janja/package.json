@@ -2,7 +2,7 @@
   "name": "vscode-janja",
   "displayName": "Janja",
   "description": "Syntax highlighting, diagnostics, completions, hover and formatting for Janja templates",
-  "version": "0.1.5",
+  "version": "0.1.2",
   "private": true,
   "publisher": "vvenv",
   "license": "MIT",
@@ -70,7 +70,6 @@
       }
     }
   },
-
   "scripts": {
     "build": "rm -rf dist && rollup -c",
     "package": "cp ../../LICENSE . && pnpm dlx @vscode/vsce@3 package --no-dependencies --out janja.vsix",
