@@ -1,4 +1,5 @@
 import { indentCss } from './format-css';
+import { indentJs } from './format-js';
 
 /** HTML void elements — never take children, so they do not change indent. */
 const VOID = new Set([
@@ -18,8 +19,14 @@ const VOID = new Set([
   'wbr',
 ]);
 
-/** Preserve inner whitespace exactly (like Prettier raw nodes). */
+/**
+ * Mark open/close so the body can be buffered. `pre` / `textarea` / `style`
+ * keep whitespace; `script` is reindented as JS (see body buffer below).
+ */
 const SENSITIVE = new Set(['pre', 'textarea', 'script', 'style']);
+
+/** HTML elements whose bodies are reindented (not left raw). */
+const REINDENT_HTML = new Set(['script']);
 
 const DIR_OPEN = new Set([
   'if',
@@ -67,9 +74,8 @@ type Piece =
 /**
  * Reindent a template that already had its Janja tags normalised.
  * Only leading whitespace on each line changes; line breaks and
- * intra-line spacing stay put. Content inside pre/textarea/script/style
- * is left alone; the closing tag of those elements is still reindented.
- * `stylesheet` bodies are reindented as CSS (brace depth), not as HTML.
+ * intra-line spacing stay put. Content inside pre/textarea/style is left
+ * alone; `script` bodies are reindented as JS; `stylesheet` as CSS.
  */
 export function indentHtml(source: string, options: HtmlFormatOptions) {
   const tabWidth = options.tabWidth ?? 2;
@@ -79,8 +85,8 @@ export function indentHtml(source: string, options: HtmlFormatOptions) {
 
   let depth = 0;
   let sensitive: string | null = null;
-  /** Raw lines accumulated inside `{{ stylesheet }}` … `{{ endstylesheet }}`. */
-  let stylesheetBuf: string[] | null = null;
+  /** Raw lines inside a reindented body (`stylesheet` / `script`). */
+  let bodyBuf: string[] | null = null;
 
   const out: string[] = [];
 
@@ -95,24 +101,31 @@ export function indentHtml(source: string, options: HtmlFormatOptions) {
         (piece) =>
           piece.kind === 'close' && piece.sensitive === activeSensitive,
       );
+    const reindentBody =
+      activeSensitive === 'stylesheet' ||
+      (activeSensitive !== null && REINDENT_HTML.has(activeSensitive));
 
-    if (sensitive === 'stylesheet' && !closesSensitive) {
-      (stylesheetBuf ??= []).push(line);
-      applyDepth(pieces);
+    if (reindentBody && !closesSensitive) {
+      // Do not applyDepth: bodies may contain nested Janja if/for tags.
+      (bodyBuf ??= []).push(line);
 
       continue;
     }
 
-    if (stylesheetBuf && closesSensitive && activeSensitive === 'stylesheet') {
-      // CSS sits at the same column as `{{ stylesheet }}`, not one level in.
-      const baseDepth = Math.max(0, depth - 1);
-      const formatted = indentCss(stylesheetBuf.join(eol), tabWidth);
+    if (bodyBuf && closesSensitive && reindentBody) {
+      // stylesheet: same column as the tags; script: one level inside `<script>`.
+      const baseDepth =
+        activeSensitive === 'stylesheet' ? Math.max(0, depth - 1) : depth;
+      const formatted =
+        activeSensitive === 'stylesheet'
+          ? indentCss(bodyBuf.join(eol), tabWidth)
+          : indentJs(bodyBuf.join(eol), tabWidth);
 
-      for (const cssLine of formatted.split(/\r?\n/)) {
-        out.push(cssLine.length === 0 ? '' : pad.repeat(baseDepth) + cssLine);
+      for (const bodyLine of formatted.split(/\r?\n/)) {
+        out.push(bodyLine.length === 0 ? '' : pad.repeat(baseDepth) + bodyLine);
       }
 
-      stylesheetBuf = null;
+      bodyBuf = null;
     } else if (sensitive && !closesSensitive) {
       out.push(line);
       applyDepth(pieces);

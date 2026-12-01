@@ -194,10 +194,33 @@ it('reindents closing tags of whitespace-sensitive elements', () => {
   </style>
   {{ if id }}
     <script>
-    window.x = 1;
+      window.x = 1;
     </script>
   {{ endif }}
 </head>`);
+});
+
+it('reindents JS inside script elements', () => {
+  const mangled = `{{ if ga_measurement_id }}
+  <script>
+  window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', {{= ga_measurement_id | json }});
+  </script>
+{{ endif }}`;
+
+  const expected = `{{ if ga_measurement_id }}
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', {{= ga_measurement_id | json }});
+  </script>
+{{ endif }}`;
+
+  expect(formatTemplate(mangled)).toBe(expected);
+  expect(formatTemplate(expected)).toBe(expected);
 });
 
 it('does not break apart tags inside HTML attributes', () => {
