@@ -176,6 +176,23 @@ Blocks implement layouts. All blocks of a template and of the templates it inclu
 - What is rendered there is the *last* definition of that name. A page therefore includes its layout first and then redefines the blocks it wants to replace.
 - `{{ super }}` inside a block renders the definition it replaced, and can be chained through several levels. It is an error outside a block.
 
+### 5.9 `stylesheet` and `stylesheets`
+
+```janja
+{{ stylesheet }}
+.css-rule { color: red; }
+{{ endstylesheet }}
+
+{{ stylesheets }}
+```
+
+Stylesheets co-locate CSS with the section, snippet or page that needs it (Shopify `{% stylesheet %}` analogue):
+
+- `{{ stylesheet }}` bodies from the root template and every included template are collected at compile time. The tag itself writes nothing where it appears.
+- Each included file contributes at most one stylesheet entry (further tags in the same file are merged into that entry).
+- `{{ stylesheets }}` writes a single `<style>…</style>` with every collected body, in include order. Only the first `stylesheets` in the render runs; later ones are ignored.
+- The body of `stylesheet` is ordinary template content (usually plain CSS text).
+
 ## 6. Errors
 
 A conforming implementation reports, with the position in the template:

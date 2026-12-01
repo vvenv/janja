@@ -120,6 +120,30 @@ Blocks with the same name will automatically overwrite or inherit, and blocks ar
 {{ block title }}{{ super }}Default Title{{ endblock }}
 ```
 
+### **stylesheet / stylesheets**: Co-located CSS
+
+Collect CSS from sections and snippets (Shopify `{% stylesheet %}` analogue) and emit it once in the layout:
+
+```janja
+{{# sections/hero.janja #}}
+{{ stylesheet }}
+.hero { min-height: 24rem; }
+{{ endstylesheet }}
+{{ macro hero(settings) }}
+<section class="hero">...</section>
+{{ endmacro }}
+```
+
+```janja
+{{# layouts/base.janja #}}
+<head>
+  {{ block head }}{{ endblock }}
+  {{ stylesheets }}
+</head>
+```
+
+`stylesheet` writes nothing in place; `stylesheets` injects one `<style>` with every collected body. Include the section (so its macros and stylesheets are registered) before rendering the layout that contains `{{ stylesheets }}`.
+
 ### **macro / caller**: Macro Definition & Invocation
 
 ```janja

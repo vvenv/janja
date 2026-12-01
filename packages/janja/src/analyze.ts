@@ -114,6 +114,10 @@ class Analyzer {
         await this.nodes(node.body, scope);
 
         break;
+      case 'STYLESHEET':
+        await this.nodes(node.body, scope);
+
+        break;
       case 'INCLUDE':
         await this.include(node.val.value, scope);
 

@@ -27,6 +27,7 @@ const DIR_OPEN = new Set([
   'call',
   'capture',
   'with',
+  'stylesheet',
 ]);
 
 const DIR_MID = new Set(['else', 'elif', 'elseif', 'elsif']);
@@ -39,6 +40,7 @@ const DIR_CLOSE = new Set([
   'endcall',
   'endcapture',
   'endwith',
+  'endstylesheet',
 ]);
 
 export type HtmlFormatOptions = {

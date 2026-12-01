@@ -53,6 +53,9 @@ const directives: Completion[] = [
   ['endcapture', 'endcapture'],
   ['with', 'with ${1:value} }}$0{{ endwith'],
   ['endwith', 'endwith'],
+  ['stylesheet', 'stylesheet }}$0{{ endstylesheet'],
+  ['endstylesheet', 'endstylesheet'],
+  ['stylesheets', 'stylesheets'],
 ].map(([label, snippet]) => ({ label, kind: 'directive', snippet }));
 
 const keywords: Completion[] = [
@@ -167,6 +170,11 @@ const directiveDocs: Record<string, string> = {
   capture:
     '`{{ capture name }}...{{ endcapture }}`\n\nRenders the body into a variable instead of the output.',
   with: '`{{ with value }}...{{ endwith }}`\n\nRenders the body in a scope made of the properties of `value` only.',
+  stylesheet:
+    '`{{ stylesheet }}...{{ endstylesheet }}`\n\nCo-locates CSS with a section or snippet (Shopify `{% stylesheet %}`). Collected at compile time; writes nothing where it appears.',
+  endstylesheet: '`{{ endstylesheet }}`\n\nCloses a `stylesheet` block.',
+  stylesheets:
+    '`{{ stylesheets }}`\n\nEmits a `<style>` with every collected stylesheet body. Place in the layout `<head>`; only the first occurrence runs.',
   break: '`{{ break }}`\n\nEnds the innermost loop.',
   continue:
     '`{{ continue }}`\n\nSkips to the next iteration of the innermost loop.',

@@ -54,6 +54,30 @@
 {{ block title }}{{ super }}默认标题{{ endblock }}
 ```
 
+### **stylesheet / stylesheets**：就近 CSS
+
+把 CSS 写在 section / snippet 旁（对齐 Shopify `{% stylesheet %}`），由 layout 一次注入：
+
+```janja
+{{# sections/hero.janja #}}
+{{ stylesheet }}
+.hero { min-height: 24rem; }
+{{ endstylesheet }}
+{{ macro hero(settings) }}
+<section class="hero">...</section>
+{{ endmacro }}
+```
+
+```janja
+{{# layouts/base.janja #}}
+<head>
+  {{ block head }}{{ endblock }}
+  {{ stylesheets }}
+</head>
+```
+
+`stylesheet` 在原处不输出；`stylesheets` 生成一个 `<style>`。先 `include` section（注册 macro 与样式），再渲染带 `{{ stylesheets }}` 的 layout。
+
 ### **macro / caller**：宏定义与调用
 
 ```janja

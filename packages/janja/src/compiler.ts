@@ -4,6 +4,7 @@ import { Context } from './context';
 import { Parser } from './parser';
 import type { BlockNode } from './plugins/block/syntax';
 import type { IncludeNode } from './plugins/include/syntax';
+import type { StylesheetNode } from './plugins/stylesheet/syntax';
 import { resolveSecurityLimits } from './security';
 import type { Mapping } from './source-map';
 import type { RootNode, SyntaxNode } from './syntax-nodes';
@@ -92,6 +93,12 @@ export class Compiler extends Context {
 
   private blocks!: Map<string, BlockNode[]>;
 
+  /** Stylesheet bodies keyed by include path (or `\0root` for the root template). */
+  private stylesheets!: Map<string, StylesheetNode[]>;
+
+  /** Key used when collecting stylesheets from the template currently compiling. */
+  private stylesheetKey!: string;
+
   private sources!: Map<string, string>;
 
   private cache?: LRUCache<CompiledTemplate>;
@@ -120,11 +127,15 @@ export class Compiler extends Context {
     partials = new Map<string, string>(),
     blocks = new Map<string, BlockNode[]>(),
     sources = new Map<string, string>(),
+    stylesheets = new Map<string, StylesheetNode[]>(),
+    stylesheetKey = '\0root',
   ) {
     this.template = template;
     this.isRoot = root;
     this.partials = partials;
     this.blocks = blocks;
+    this.stylesheets = stylesheets;
+    this.stylesheetKey = stylesheetKey;
     this.sources = sources;
 
     // Generate cache key from template and options
@@ -157,6 +168,7 @@ export class Compiler extends Context {
 
     if (this.isRoot) {
       this.pushResourceLimitCounters();
+      this.pushRaw(null, 'let ss_u=0;');
     }
 
     await this.parseTemplates();
@@ -206,6 +218,21 @@ export class Compiler extends Context {
 
         this.pushRaw(null, '};');
       }
+
+      // Always emit ss_ so `{{ stylesheets }}` can run even when empty.
+      this.pushRaw(null, 'const ss_=[');
+
+      for (const [, nodes] of this.stylesheets) {
+        this.pushRaw(null, 'async()=>{', 'let s="";');
+
+        for (const node of nodes) {
+          await this.compileNodes(node.body);
+        }
+
+        this.pushRaw(null, 'return s;', '},');
+      }
+
+      this.pushRaw(null, '];');
     }
 
     this.flushable = this.isRoot && this.stream;
@@ -283,7 +310,7 @@ export class Compiler extends Context {
   }
 
   private async parseTemplates() {
-    const { partials, blocks } = this.collectPartialsAndBlocks();
+    const { partials, blocks, stylesheets } = this.collectPartialsAndBlocks();
 
     for (const [path, node] of partials) {
       if (!this.partials.has(path)) {
@@ -323,11 +350,17 @@ export class Compiler extends Context {
 
       this.blocks.get(value)!.push(block);
     }
+
+    // One entry per source file (Shopify: at most one stylesheet tag per file).
+    if (stylesheets.length && !this.stylesheets.has(this.stylesheetKey)) {
+      this.stylesheets.set(this.stylesheetKey, stylesheets);
+    }
   }
 
   private collectPartialsAndBlocks() {
     const partials = new Map<string, IncludeNode>();
     const blocks: BlockNode[] = [];
+    const stylesheets: StylesheetNode[] = [];
 
     const traverse = (node: SyntaxNode) => {
       if (node.type === 'INCLUDE') {
@@ -340,6 +373,10 @@ export class Compiler extends Context {
         blocks.push(node as BlockNode);
       }
 
+      if (node.type === 'STYLESHEET') {
+        stylesheets.push(node as StylesheetNode);
+      }
+
       node.traverse(traverse);
     };
 
@@ -348,6 +385,7 @@ export class Compiler extends Context {
     return {
       partials,
       blocks,
+      stylesheets,
     };
   }
 
@@ -426,6 +464,8 @@ export class Compiler extends Context {
         this.partials,
         this.blocks,
         this.sources,
+        this.stylesheets,
+        path,
       );
 
       this.partials.set(path, code);

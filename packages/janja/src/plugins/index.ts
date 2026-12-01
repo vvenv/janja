@@ -9,6 +9,7 @@ import { plugin as includePlugin } from './include';
 import { plugin as macroPlugin } from './macro';
 import { plugin as outputPlugin } from './output';
 import { plugin as setPlugin } from './set';
+import { plugin as stylesheetPlugin } from './stylesheet';
 import { plugin as textPlugin } from './text';
 import { plugin as unexpectedPlugin } from './unexpected';
 import { plugin as unknownPlugin } from './unknown';
@@ -24,6 +25,7 @@ export const plugins: Plugin[] = [
   includePlugin,
   macroPlugin,
   setPlugin,
+  stylesheetPlugin,
   textPlugin,
   outputPlugin,
   unexpectedPlugin,
