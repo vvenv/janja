@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.1.0](https://github.com/vvenv/janja/compare/janja-cli-v3.0.0...janja-cli-v3.1.0) (2026-12-01)
+
+
+### Features
+
+* **format:** reindent HTML and block directives when formatting ([b8418eb](https://github.com/vvenv/janja/commit/b8418eb4300d23a23e815ddf7541c76e16cfb6c7))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * janja bumped to 4.2.0
+
 ## [3.0.0](https://github.com/vvenv/janja/compare/janja-cli-v2.0.1...janja-cli-v3.0.0) (2026-11-04)
 
 
