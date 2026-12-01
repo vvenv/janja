@@ -80,7 +80,10 @@ it('offers nothing outside tags or inside comments', () => {
 
 it('formats documents', () => {
   expect(formatDocument('<p>{{=a|upper}}</p>')).toBe('<p>{{= a | upper }}</p>');
-  expect(formatDocument('<p>{{= a }}</p>')).toBeNull();
+  expect(formatDocument('<p>\n{{=a|upper}}\n</p>')).toBe(
+    '<p>\n  {{= a | upper }}\n</p>',
+  );
+  expect(formatDocument('<p>\n  {{= a }}\n</p>')).toBeNull();
   expect(formatDocument('{{= a')).toBeNull();
 });
 

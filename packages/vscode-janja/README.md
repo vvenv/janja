@@ -6,7 +6,7 @@ Language support for [Janja](https://github.com/vvenv/janja) templates (`.janja`
 - **Diagnostics** as you type: the same syntax errors rendering would report, plus warnings for unknown filters
 - **Completions** for directives (with snippets for block directives), built-in filters after `|`, and expression keywords
 - **Hover** documentation for directives and built-in filters
-- **Formatting** (Format Document): normalises the spacing inside tags and leaves the text between them untouched
+- **Formatting** (Format Document): normalises spacing inside tags and reindents HTML plus block directives (`if` / `for` / …); whitespace-sensitive elements (`pre`, `script`, …) and attribute values stay intact
 - Bracket matching, auto-closing of `{{ }}`, block comments with `{{# #}}`, and indentation of block directives
 
 To use it for `.html` files as well, add to your settings:

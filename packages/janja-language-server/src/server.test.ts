@@ -210,7 +210,7 @@ it('formats documents', async () => {
         start: { line: 0, character: 0 },
         end: { line: 2, character: 4 },
       },
-      newText: '<p>\n{{= name | upper }}\n</p>',
+      newText: '<p>\n  {{= name | upper }}\n</p>',
     },
   ]);
 

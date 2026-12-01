@@ -3,55 +3,59 @@ import { describe, expect, it } from 'vitest';
 import { formatTemplate } from './format';
 import { Renderer } from './renderer';
 
+const tagsOnly = { html: false as const };
+
 it('normalises spacing inside tags', () => {
-  expect(formatTemplate('{{=name|upper}}')).toBe('{{= name | upper }}');
-  expect(formatTemplate('{{=   a+b*2   }}')).toBe('{{= a + b * 2 }}');
-  expect(formatTemplate('{{if a  eq 1 and not(b)}}x{{endif}}')).toBe(
+  expect(formatTemplate('{{=name|upper}}', tagsOnly)).toBe(
+    '{{= name | upper }}',
+  );
+  expect(formatTemplate('{{=   a+b*2   }}', tagsOnly)).toBe('{{= a + b * 2 }}');
+  expect(formatTemplate('{{if a  eq 1 and not(b)}}x{{endif}}', tagsOnly)).toBe(
     '{{ if a eq 1 and not (b) }}x{{ endif }}',
   );
-  expect(formatTemplate('{{for (k,v="d")  of items|sort}}{{endfor}}')).toBe(
-    '{{ for (k, v = "d") of items | sort }}{{ endfor }}',
-  );
-  expect(formatTemplate("{{ include   'part' }}{{set x=fn(1,'a')}}")).toBe(
-    '{{ include "part" }}{{ set x = fn(1, "a") }}',
-  );
-  expect(formatTemplate('{{macro m(a,b=1)}}{{caller}}{{endmacro}}')).toBe(
-    '{{ macro m(a, b = 1) }}{{ caller }}{{ endmacro }}',
-  );
-  expect(formatTemplate('{{= "y"   if t   else "n"}}')).toBe(
+  expect(
+    formatTemplate('{{for (k,v="d")  of items|sort}}{{endfor}}', tagsOnly),
+  ).toBe('{{ for (k, v = "d") of items | sort }}{{ endfor }}');
+  expect(
+    formatTemplate("{{ include   'part' }}{{set x=fn(1,'a')}}", tagsOnly),
+  ).toBe('{{ include "part" }}{{ set x = fn(1, "a") }}');
+  expect(
+    formatTemplate('{{macro m(a,b=1)}}{{caller}}{{endmacro}}', tagsOnly),
+  ).toBe('{{ macro m(a, b = 1) }}{{ caller }}{{ endmacro }}');
+  expect(formatTemplate('{{= "y"   if t   else "n"}}', tagsOnly)).toBe(
     '{{= "y" if t else "n" }}',
   );
-  expect(formatTemplate('{{#note#}}{{#   spaced   #}}')).toBe(
+  expect(formatTemplate('{{#note#}}{{#   spaced   #}}', tagsOnly)).toBe(
     '{{# note #}}{{# spaced #}}',
   );
 });
 
 it('keeps text, whitespace control and grouping', () => {
-  expect(formatTemplate('a \n\t {{=-x-}} \r\n b')).toBe(
+  expect(formatTemplate('a \n\t {{=-x-}} \r\n b', tagsOnly)).toBe(
     'a \n\t {{=- x -}} \r\n b',
   );
-  expect(formatTemplate('{{-if x-}}y{{-  endif  -}}')).toBe(
+  expect(formatTemplate('{{-if x-}}y{{-  endif  -}}', tagsOnly)).toBe(
     '{{- if x -}}y{{- endif -}}',
   );
-  expect(formatTemplate('{{=(a+b)*2}}{{= a - -1 }}')).toBe(
+  expect(formatTemplate('{{=(a+b)*2}}{{= a - -1 }}', tagsOnly)).toBe(
     '{{= (a + b) * 2 }}{{= a - -1 }}',
   );
-  expect(formatTemplate('{{#\n  several\n  lines\n#}}')).toBe(
+  expect(formatTemplate('{{#\n  several\n  lines\n#}}', tagsOnly)).toBe(
     '{{#\n  several\n  lines\n#}}',
   );
 });
 
 it('keeps string contents, escaping what must stay escaped', () => {
-  expect(formatTemplate(String.raw`{{= 'it\'s "x"' }}`)).toBe(
+  expect(formatTemplate(String.raw`{{= 'it\'s "x"' }}`, tagsOnly)).toBe(
     String.raw`{{= "it's \"x\"" }}`,
   );
-  expect(formatTemplate(String.raw`{{= "a\nb" | replace("\d+", "") }}`)).toBe(
-    String.raw`{{= "a\nb" | replace("\\d+", "") }}`,
-  );
-  expect(formatTemplate(String.raw`{{= "\{\{ x \}\}" }}`)).toBe(
+  expect(
+    formatTemplate(String.raw`{{= "a\nb" | replace("\d+", "") }}`, tagsOnly),
+  ).toBe(String.raw`{{= "a\nb" | replace("\\d+", "") }}`);
+  expect(formatTemplate(String.raw`{{= "\{\{ x \}\}" }}`, tagsOnly)).toBe(
     String.raw`{{= "\{\{ x \}\}" }}`,
   );
-  expect(formatTemplate(String.raw`\{\{= a \}\} {{=a}}`)).toBe(
+  expect(formatTemplate(String.raw`\{\{= a \}\} {{=a}}`, tagsOnly)).toBe(
     String.raw`\{\{= a \}\} {{= a }}`,
   );
 });
@@ -59,29 +63,108 @@ it('keeps string contents, escaping what must stay escaped', () => {
 it('keeps a backslash in front of a brace inside a string', async () => {
   // The string value is the two characters `\\{`
   const template = String.raw`{{= "\\\{" | safe }}`;
-  const formatted = formatTemplate(template);
+  const formatted = formatTemplate(template, tagsOnly);
 
-  expect(formatTemplate(formatted)).toBe(formatted);
+  expect(formatTemplate(formatted, tagsOnly)).toBe(formatted);
   expect(await new Renderer().render(template, {})).toBe('\\{');
   expect(await new Renderer().render(formatted, {})).toBe('\\{');
 });
 
 it('leaves tags it cannot parse exactly as written', () => {
-  expect(formatTemplate('{{=  (a }}{{=b}}{{ if | }}{{  }}')).toBe(
+  expect(formatTemplate('{{=  (a }}{{=b}}{{ if | }}{{  }}', tagsOnly)).toBe(
     '{{=  (a }}{{= b }}{{ if | }}{{  }}',
   );
-  expect(() => formatTemplate('{{= a')).toThrow('Unclosed');
+  expect(() => formatTemplate('{{= a', tagsOnly)).toThrow('Unclosed');
 });
 
 it('supports custom delimiters', () => {
   expect(
     formatTemplate('<%=a|upper%><%if a%>{{=b}}<%endif%>', {
+      ...tagsOnly,
       outputOpen: '<%=',
       outputClose: '%>',
       directiveOpen: '<%',
       directiveClose: '%>',
     }),
   ).toBe('<%= a | upper %><% if a %>{{=b}}<% endif %>');
+});
+
+it('reindents HTML and block directives', () => {
+  const messy = `<section class="hero hero--{{=settings.h|fallback("m")}}">
+  {{ if settings.image_url }}
+  <div class="hero__media">
+    <img src="{{= settings.image_url }}" alt="" />
+  </div>
+  {{ endif }}
+  <div class="page-width">
+      <div class="hero__content">
+      <h1>
+        {{ if settings.title }}{{= settings.title }}{{ else }}{{= brand }}{{ endif }}
+      </h1>
+      {{ if settings.body }}
+      <p>{{=settings.body}}</p>
+      {{ endif }}
+    </div>
+  </div>
+</section>`;
+
+  const formatted = formatTemplate(messy);
+
+  expect(formatted).toBe(`<section class="hero hero--{{= settings.h | fallback("m") }}">
+  {{ if settings.image_url }}
+    <div class="hero__media">
+      <img src="{{= settings.image_url }}" alt="" />
+    </div>
+  {{ endif }}
+  <div class="page-width">
+    <div class="hero__content">
+      <h1>
+        {{ if settings.title }}{{= settings.title }}{{ else }}{{= brand }}{{ endif }}
+      </h1>
+      {{ if settings.body }}
+        <p>{{= settings.body }}</p>
+      {{ endif }}
+    </div>
+  </div>
+</section>`);
+  expect(formatTemplate(formatted)).toBe(formatted);
+});
+
+it('leaves whitespace-sensitive elements alone', () => {
+  const template = `<div>
+  <pre>
+  line one
+    line two
+  </pre>
+</div>`;
+
+  expect(formatTemplate(template)).toBe(`<div>
+  <pre>
+  line one
+    line two
+  </pre>
+</div>`);
+});
+
+it('does not break apart tags inside HTML attributes', () => {
+  const template = `<section class="x{{ if on }} is-on{{ endif }}">
+  <p>hi</p>
+</section>`;
+
+  expect(formatTemplate(template)).toBe(`<section class="x{{ if on }} is-on{{ endif }}">
+  <p>hi</p>
+</section>`);
+});
+
+it('does not grow an extra trailing newline on each format', () => {
+  const withNewline = '<div>\n  <p>x</p>\n</div>\n';
+  const once = formatTemplate(withNewline);
+  const twice = formatTemplate(once);
+
+  expect(once).toBe(withNewline);
+  expect(twice).toBe(once);
+  expect(once.endsWith('\n')).toBe(true);
+  expect(once.endsWith('\n\n')).toBe(false);
 });
 
 // Every template of the language's conformance suite must mean the same
@@ -106,7 +189,12 @@ describe('conformance suite', () => {
       it(`${section}: ${JSON.stringify(testCase.template)}`, async () => {
         const format = (template: string) => {
           try {
-            return formatTemplate(template, testCase.options);
+            // Tag-only: HTML reindent can change insignificant template
+            // whitespace that the suite compares exactly after render.
+            return formatTemplate(template, {
+              ...testCase.options,
+              html: false,
+            });
           } catch {
             return template;
           }

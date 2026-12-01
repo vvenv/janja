@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.4](https://github.com/vvenv/janja/compare/vscode-janja-v0.1.3...vscode-janja-v0.1.4) (2026-12-01)
+
+
+### Features
+
+* Format Document also reindents HTML and block directives
+
+
 ## [0.1.2](https://github.com/vvenv/janja/compare/vscode-janja-v0.1.1...vscode-janja-v0.1.2) (2026-11-04)
 
 

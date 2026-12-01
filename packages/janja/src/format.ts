@@ -1,6 +1,7 @@
 import { ExpFormatter } from './exp/exp-formatter';
 import { ExpParser } from './exp/exp-parser';
 import type { Exp } from './exp/exp-types';
+import { indentHtml } from './format-html';
 import { parserOptions } from './options';
 import { Tokenizer } from './tokenizer';
 import {
@@ -20,7 +21,15 @@ export type FormatOptions = Pick<
   | 'directiveClose'
   | 'outputOpen'
   | 'outputClose'
->;
+> & {
+  /** Spaces per indent level when reformatting HTML (default 2). */
+  tabWidth?: number;
+  /**
+   * Reindent HTML and block directives. Default `true`. Pass `false` to only
+   * normalise spacing inside tags (legacy behaviour).
+   */
+  html?: boolean;
+};
 
 // An expression without the positions and spellings that formatting changes
 const shape = (exp: Exp | null) =>
@@ -29,15 +38,20 @@ const shape = (exp: Exp | null) =>
   );
 
 /**
- * Normalise the tags of a template:
+ * Format a template:
  *
- *     {{=name|upper}}  ->  {{= name | upper }}
- *     {{if a  eq 1}}   ->  {{ if a eq 1 }}
- *     {{#note#}}       ->  {{# note #}}
+ * 1. Normalise spacing inside tags:
  *
- * Only what is inside tags changes. Text between tags, where whitespace may
- * matter, is kept byte for byte, as are whitespace-control markers. A tag is
- * left exactly as written whenever its expression does not parse or
+ *        {{=name|upper}}  ->  {{= name | upper }}
+ *        {{if a  eq 1}}   ->  {{ if a eq 1 }}
+ *        {{#note#}}       ->  {{# note #}}
+ *
+ * 2. Unless `html: false`, reindent HTML elements and block directives
+ *    (`if` / `for` / …). Only leading whitespace on each line changes;
+ *    attribute values (including embedded tags) and whitespace-sensitive
+ *    elements (`pre`, `script`, …) are left alone.
+ *
+ * A tag is left exactly as written whenever its expression does not parse or
  * reformatting would not provably keep its meaning. Formatting twice gives
  * the same result as formatting once.
  *
@@ -113,7 +127,7 @@ export function formatTemplate(template: string, options: FormatOptions = {}) {
     );
   };
 
-  return tokens
+  const tagged = tokens
     .map((token) => {
       const source = template.slice(
         offset(token.loc.start),
@@ -132,4 +146,18 @@ export function formatTemplate(template: string, options: FormatOptions = {}) {
       return formatTag(token) || source;
     })
     .join('');
+
+  if (options.html === false) {
+    return tagged;
+  }
+
+  return indentHtml(tagged, {
+    tabWidth: options.tabWidth,
+    commentOpen: merged.commentOpen,
+    commentClose: merged.commentClose,
+    directiveOpen: merged.directiveOpen,
+    directiveClose: merged.directiveClose,
+    outputOpen: merged.outputOpen,
+    outputClose: merged.outputClose,
+  });
 }
