@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.1.3](https://github.com/vvenv/janja/compare/vscode-janja-v0.1.2...vscode-janja-v0.1.3) (2026-12-01)
+
+
+### Features
+
+* add stylesheet/stylesheets for co-located CSS ([bd58193](https://github.com/vvenv/janja/commit/bd581939050e7148a9b7caa40bf3739979f9972d))
+* **format:** reindent HTML and block directives when formatting ([b8418eb](https://github.com/vvenv/janja/commit/b8418eb4300d23a23e815ddf7541c76e16cfb6c7))
+* **vscode-janja:** default to extension formatter with format on save ([7176e5b](https://github.com/vvenv/janja/commit/7176e5b1c083abbbc4c49265dfcad09a0936f949))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * janja-language-server bumped to 0.1.4
+
 ## [0.1.2](https://github.com/vvenv/janja/compare/vscode-janja-v0.1.1...vscode-janja-v0.1.2) (2026-11-04)
 
 

@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.1.4](https://github.com/vvenv/janja/compare/janja-language-server-v0.1.3...janja-language-server-v0.1.4) (2026-12-01)
+
+
+### Features
+
+* add stylesheet/stylesheets for co-located CSS ([bd58193](https://github.com/vvenv/janja/commit/bd581939050e7148a9b7caa40bf3739979f9972d))
+* **format:** reindent HTML and block directives when formatting ([b8418eb](https://github.com/vvenv/janja/commit/b8418eb4300d23a23e815ddf7541c76e16cfb6c7))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * janja bumped to 4.2.0
+
 ## [0.1.3](https://github.com/vvenv/janja/compare/janja-language-server-v0.1.2...janja-language-server-v0.1.3) (2026-11-04)
 
 
