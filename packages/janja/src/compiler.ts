@@ -1,5 +1,10 @@
 import type { LRUCache } from './cache';
 import { CompileError } from './compile-error';
+import {
+  type CompiledTemplate,
+  optionsFingerprint,
+  templateCacheKey,
+} from './compiler-cache';
 import { Context } from './context';
 import { CONTEXT, TOP_CONTEXT } from './param-names';
 import { Parser } from './parser';
@@ -7,87 +12,28 @@ import type { BlockNode } from './plugins/block/syntax';
 import { IncludeNode, isStringLit } from './plugins/include/syntax';
 import type { StylesheetNode } from './plugins/stylesheet/syntax';
 import { resolveSecurityLimits } from './security';
-import type { Mapping } from './source-map';
 import type { RootNode, SyntaxNode } from './syntax-nodes';
 import type {
   CompilerFn,
   CompilerOptions,
   Loc,
   RendererOptions,
-  Script,
 } from './types';
+
+export type { CompiledTemplate } from './compiler-cache';
+export {
+  MAX_INCLUDE_DEPTH,
+  optionsFingerprint,
+  templateCacheKey,
+} from './compiler-cache';
 
 const PRELOAD_LOC: Loc = {
   start: { line: 1, column: 1 },
   end: { line: 1, column: 1 },
 };
 
-export interface CompiledTemplate {
-  code: string;
-  mappings: Mapping[];
-  // Created on first use and then shared by every render of the template
-  script?: Script;
-  // Source of every included template, to detect when one of them changed
-  sources: Map<string, string>;
-  // The options the template was compiled with
-  fingerprint: string;
-}
-
-const fingerprints = new WeakMap<object, string>();
-
-// How deep includes may nest while rendering. Only templates that include
-// themselves get anywhere near it; the limit turns a cycle that never ends
-// into an error instead of a stack overflow.
-export const MAX_INCLUDE_DEPTH = 100;
-
 // Directives whose body is still the template's own top-level output
 const transparent = new Set(['IF', 'FOR']);
-
-// The template itself is the key: one string that is hashed once, and two
-// different templates can never share an entry
-export function templateCacheKey(template: string, stream = false) {
-  return stream ? `\0stream:${template}` : template;
-}
-
-export function optionsFingerprint(options: Required<CompilerOptions>) {
-  let fingerprint = fingerprints.get(options);
-
-  if (fingerprint === undefined) {
-    const {
-      trimWhitespace,
-      stripComments,
-      commentOpen,
-      commentClose,
-      directiveOpen,
-      directiveClose,
-      outputOpen,
-      outputClose,
-      preloadIncludes,
-    } = options;
-
-    // Limits that change the generated code must bust the compile cache
-    const { maxIncludeDepth, maxLoopIterations, maxCallDepth } =
-      resolveSecurityLimits((options as RendererOptions).security);
-
-    fingerprint = JSON.stringify([
-      trimWhitespace,
-      stripComments,
-      commentOpen,
-      commentClose,
-      directiveOpen,
-      directiveClose,
-      outputOpen,
-      outputClose,
-      maxIncludeDepth,
-      maxLoopIterations ?? null,
-      maxCallDepth ?? null,
-      preloadIncludes,
-    ]);
-    fingerprints.set(options, fingerprint);
-  }
-
-  return fingerprint;
-}
 
 export class Compiler extends Context {
   public template!: string;
