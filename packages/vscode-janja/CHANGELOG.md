@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.8](https://github.com/vvenv/janja/compare/vscode-janja-v0.1.7...vscode-janja-v0.1.8) (2026-12-03)
+
+
+### Bug Fixes
+
+* **uri:** append .janja extension to target URIs when missing ([87b92b0](https://github.com/vvenv/janja/commit/87b92b00dec776b33a0a8f7324267cc97fb854e1))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * janja-language-server bumped to 0.1.8
+
 ## [0.1.7](https://github.com/vvenv/janja/compare/vscode-janja-v0.1.6...vscode-janja-v0.1.7) (2026-12-03)
 
 

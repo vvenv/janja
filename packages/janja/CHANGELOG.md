@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.6.0](https://github.com/vvenv/janja/compare/janja-v4.5.0...janja-v4.6.0) (2026-12-03)
+
+
+### Features
+
+* **format:** introduce HTML scanning functionality for indentation ([7e233d9](https://github.com/vvenv/janja/commit/7e233d9387ec98bcb1df72ae572ab6b390953a50))
+
 ## [4.5.0](https://github.com/vvenv/janja/compare/janja-v4.4.0...janja-v4.5.0) (2026-12-03)
 
 
