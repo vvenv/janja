@@ -1,6 +1,6 @@
 import { indentCss } from './format-css';
 import {
-  endsHtmlTag,
+  findHtmlTagEnd,
   type HtmlFormatOptions,
   type Piece,
   scanLine,
@@ -45,18 +45,30 @@ export function indentHtml(source: string, options: HtmlFormatOptions) {
     const content = line.slice(leading);
 
     if (multilineTag) {
-      const closesTag = endsHtmlTag(content, options);
+      const tagEnd = findHtmlTagEnd(content, options);
       const delimiterOnly = /^(?:\/\s*)?>\s*$/.test(content);
       const lineDepth = multilineTag.baseDepth + (delimiterOnly ? 0 : 1);
 
       out.push(content.length === 0 ? '' : pad.repeat(lineDepth) + content);
 
-      if (closesTag) {
-        if (multilineTag.openedElement && /\/\s*>\s*$/.test(content)) {
+      if (tagEnd !== null) {
+        if (
+          multilineTag.openedElement &&
+          /\/\s*>\s*$/.test(content.slice(0, tagEnd))
+        ) {
           depth = Math.max(0, depth - 1);
         }
 
         multilineTag = null;
+
+        // The final attribute line can also contain Janja output and/or an
+        // element close (for example `>{{= value }}</p>`). Keep scanning that
+        // suffix so it updates depth for the following template lines.
+        const trailing = content.slice(tagEnd);
+
+        if (trailing) {
+          applyDepth(scanLine(trailing, options, state).pieces);
+        }
       }
 
       continue;

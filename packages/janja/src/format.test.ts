@@ -183,6 +183,27 @@ height="64"
   expect(formatTemplate(expected)).toBe(expected);
 });
 
+it('keeps depth correct when a multiline opening tag shares a line with its close', () => {
+  const template = `<div>
+{{ if item.price }}
+<p
+class="cart-item__price"
+>{{= item.price }}</p>
+{{ endif }}
+</div>`;
+
+  const expected = `<div>
+  {{ if item.price }}
+    <p
+      class="cart-item__price"
+      >{{= item.price }}</p>
+  {{ endif }}
+</div>`;
+
+  expect(formatTemplate(template)).toBe(expected);
+  expect(formatTemplate(expected)).toBe(expected);
+});
+
 it('leaves whitespace-sensitive elements alone', () => {
   const template = `<div>
   <pre>

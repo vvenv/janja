@@ -62,6 +62,17 @@ export type Piece =
   | { kind: 'mid' }
   | { kind: 'other' };
 
+/** Find the closing `>` of a tag on a line, excluding Janja tags and quotes. */
+export function findHtmlTagEnd(
+  line: string,
+  options: HtmlFormatOptions,
+  from = 0,
+): number | null {
+  const end = endOfHtmlTag(`${line} `, from, options);
+
+  return end <= line.length ? end : null;
+}
+
 /** True when a line starts an HTML opening tag that continues on later lines. */
 export function startsMultilineHtmlTag(
   line: string,
@@ -70,13 +81,8 @@ export function startsMultilineHtmlTag(
   const start = line.match(/^\s*<[A-Za-z][A-Za-z0-9:-]*/);
 
   return Boolean(
-    start && endOfHtmlTag(`${line} `, start[0].length, options) > line.length,
+    start && findHtmlTagEnd(line, options, start[0].length) === null,
   );
-}
-
-/** True when a continuation line contains the end of an HTML tag. */
-export function endsHtmlTag(line: string, options: HtmlFormatOptions): boolean {
-  return endOfHtmlTag(`${line} `, 0, options) <= line.length;
 }
 
 /** Scan one line for HTML and Janja constructs that affect indentation. */
