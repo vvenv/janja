@@ -1,6 +1,6 @@
 {
   "name": "janja-koa",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Janja view rendering for Koa",
   "type": "module",
   "license": "MIT",
