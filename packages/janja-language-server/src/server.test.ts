@@ -257,7 +257,7 @@ it('resolves go-to-definition against the janja.json theme root', async () => {
 
   // Target is rooted at the janja.json directory, not the document's own
   expect(result).toMatchObject({
-    uri: `file://${join(root, 'snippets', 'icon')}`,
+    uri: `file://${join(root, 'snippets', 'icon.janja')}`,
     range: { start: { line: 0, character: 0 } },
   });
 });
@@ -281,7 +281,7 @@ it('falls back to the document directory without a janja.json marker', async () 
   });
 
   expect(result).toMatchObject({
-    uri: `file://${join(root, 'sections', 'snippets', 'icon')}`,
+    uri: `file://${join(root, 'sections', 'snippets', 'icon.janja')}`,
     range: { start: { line: 0, character: 0 } },
   });
 });

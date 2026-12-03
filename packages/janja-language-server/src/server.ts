@@ -1,5 +1,5 @@
 import { access } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { dirname, extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   type CompletionItem,
@@ -202,6 +202,17 @@ export function startServer(connection: Connection) {
       targetUri = new URL(def.path, themeRoot).toString();
     } catch {
       return null;
+    }
+
+    if (!extname(new URL(targetUri).pathname)) {
+      const janjaUri = `${targetUri}.janja`;
+
+      try {
+        await access(fileURLToPath(janjaUri));
+        targetUri = janjaUri;
+      } catch {
+        // Keep the extensionless target when it does not exist with .janja.
+      }
     }
 
     return {

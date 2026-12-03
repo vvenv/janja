@@ -177,10 +177,20 @@ export function activate(context: vscode.ExtensionContext) {
           (await findThemeRoot(document.uri)) ??
           vscode.Uri.joinPath(document.uri, '..');
 
-        return new vscode.Location(
-          vscode.Uri.joinPath(root, def.path),
-          new vscode.Position(0, 0),
-        );
+        let target = vscode.Uri.joinPath(root, def.path);
+
+        if (!/\.[^/]+$/.test(target.path)) {
+          const withExtension = target.with({ path: `${target.path}.janja` });
+
+          try {
+            await vscode.workspace.fs.stat(withExtension);
+            target = withExtension;
+          } catch {
+            // Keep the extensionless target when it does not exist with .janja.
+          }
+        }
+
+        return new vscode.Location(target, new vscode.Position(0, 0));
       },
     }),
   );
