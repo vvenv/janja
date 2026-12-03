@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.9.0](https://github.com/vvenv/janja/compare/janja-v4.8.0...janja-v4.9.0) (2026-12-03)
+
+
+### Features
+
+* **format:** add utility function for finding HTML tag ends ([baa7ceb](https://github.com/vvenv/janja/commit/baa7cebd81e88195c52ef91182c82feb28e64daa))
+
 ## [4.8.0](https://github.com/vvenv/janja/compare/janja-v4.7.0...janja-v4.8.0) (2026-12-03)
 
 

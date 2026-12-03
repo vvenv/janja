@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.11](https://github.com/vvenv/janja/compare/janja-express-v0.1.10...janja-express-v0.1.11) (2026-12-03)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * janja bumped to 4.9.0
+  * peerDependencies
+    * janja bumped to 4.9.0
+
 ## [0.1.10](https://github.com/vvenv/janja/compare/janja-express-v0.1.9...janja-express-v0.1.10) (2026-12-03)
 
 
