@@ -91,10 +91,13 @@ export function indentHtml(source: string, options: HtmlFormatOptions) {
 
   const out: string[] = [];
 
+  /** Open `{{#` comment: inner lines are never scanned for pieces. */
+  const state = { inComment: false };
+
   for (const line of lines) {
     const leading = line.match(/^[ \t]*/)?.[0].length ?? 0;
     const content = line.slice(leading);
-    const { pieces, prefixClosers } = scanLine(content, options);
+    const { pieces, prefixClosers } = scanLine(content, options, state);
     const activeSensitive = sensitive;
     const closesSensitive =
       activeSensitive !== null &&
@@ -172,6 +175,7 @@ export function indentHtml(source: string, options: HtmlFormatOptions) {
 function scanLine(
   line: string,
   options: HtmlFormatOptions,
+  state: { inComment: boolean },
 ): { pieces: Piece[]; prefixClosers: number } {
   const pieces: Piece[] = [];
 
@@ -179,9 +183,39 @@ function scanLine(
   let atPrefix = true;
   let i = 0;
 
+  if (state.inComment) {
+    const close = line.indexOf(options.commentClose);
+
+    if (close === -1) {
+      return { pieces, prefixClosers };
+    }
+
+    state.inComment = false;
+    i = close + options.commentClose.length;
+  }
+
   while (i < line.length) {
     if (/\s/.test(line[i]!)) {
       i += 1;
+
+      continue;
+    }
+
+    if (line.startsWith(options.commentOpen, i)) {
+      const close = line.indexOf(
+        options.commentClose,
+        i + options.commentOpen.length,
+      );
+
+      // Comment runs past this line; the rest is comment text
+      if (close === -1) {
+        state.inComment = true;
+
+        return { pieces, prefixClosers };
+      }
+
+      atPrefix = false;
+      i = close + options.commentClose.length;
 
       continue;
     }
@@ -223,13 +257,7 @@ function readAt(
   i: number,
   options: HtmlFormatOptions,
 ): { end: number; piece?: Piece } | null {
-  const { commentOpen, directiveOpen, outputOpen } = options;
-
-  if (line.startsWith(commentOpen, i)) {
-    return {
-      end: endOfDelimited(line, i + commentOpen.length, options.commentClose),
-    };
-  }
+  const { directiveOpen, outputOpen } = options;
 
   if (line.startsWith(outputOpen, i)) {
     return {

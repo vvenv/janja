@@ -150,6 +150,54 @@ it('leaves whitespace-sensitive elements alone', () => {
 </div>`);
 });
 
+it('does not scan tags inside multi-line comments', () => {
+  // A `{{ stylesheet }}` mentioned in comment text used to open a
+  // sensitive body that was never closed, truncating the whole file
+  const src = `<head>
+  {{#
+    Layers stay in {{ stylesheet }} blocks.
+  #}}
+  <style>
+    a { color: red; }
+  </style>
+</head>
+<body>
+  <p>kept</p>
+</body>
+`;
+
+  expect(formatTemplate(src)).toBe(`<head>
+  {{#
+  Layers stay in {{ stylesheet }} blocks.
+  #}}
+  <style>
+    a { color: red; }
+  </style>
+</head>
+<body>
+  <p>kept</p>
+</body>
+`);
+});
+
+it('multi-line comments do not skew depth', () => {
+  const src = `{{#
+  {{ if }}
+#}}
+<div>
+  <span>kept</span>
+</div>
+`;
+
+  expect(formatTemplate(src)).toBe(`{{#
+{{ if }}
+#}}
+<div>
+  <span>kept</span>
+</div>
+`);
+});
+
 it('reindents CSS inside stylesheet <style> blocks', () => {
   const mangled = `{{ stylesheet }}
 <style>
