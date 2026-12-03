@@ -1,6 +1,6 @@
 {
   "name": "janja-language-server",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Language server for Janja templates: diagnostics, completions and formatting",
   "type": "module",
   "license": "MIT",

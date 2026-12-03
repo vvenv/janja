@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.1.7](https://github.com/vvenv/janja/compare/janja-language-server-v0.1.6...janja-language-server-v0.1.7) (2026-12-03)
+
+
+### Features
+
+* **definition:** implement 'Go to Definition' feature for include paths ([a3c6250](https://github.com/vvenv/janja/commit/a3c62509b9c6a3e0878a65f53f4ba6f3f8cb43d8))
+* **include:** add support for `once` and `last` modifiers in include directive ([7fad178](https://github.com/vvenv/janja/commit/7fad178773f4df5aba8d7f8ee03e810653e156e3))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * janja bumped to 4.5.0
+
 ## [0.1.6](https://github.com/vvenv/janja/compare/janja-language-server-v0.1.5...janja-language-server-v0.1.6) (2026-12-01)
 
 
