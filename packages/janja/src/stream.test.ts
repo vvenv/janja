@@ -80,6 +80,31 @@ it('keeps captures, macros, blocks and includes intact', async () => {
   );
 });
 
+it('buffers streams until page-wide last includes are resolved', async () => {
+  const templates: Record<string, string> = {
+    first: 'A{{ include "shared" last }}',
+    second: 'B{{ include "shared" last }}',
+    shared: 'S',
+  };
+  const renderer = new Renderer({
+    loader: async (path) => {
+      const template = templates[path];
+
+      if (template == null) {
+        throw new Error(`template not found: ${path}`);
+      }
+
+      return template;
+    },
+  });
+  const chunks = await collect(
+    renderer.renderStream('{{ include "first" }}{{ include "second" }}', {}),
+  );
+
+  expect(chunks).toEqual(['ABS']);
+  expect(chunks.join('')).not.toContain('\u0000JLAST');
+});
+
 it('reports errors through the stream', async () => {
   await expect(collect(renderStream('{{ if x }}', {}))).rejects.toThrow(
     'Unclosed "if"',

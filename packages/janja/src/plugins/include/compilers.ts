@@ -11,38 +11,38 @@ async function compileInclude(
   const path = isStringLit(val)
     ? JSON.stringify(val.value)
     : expCompiler.compile(val, compiler.context);
+  const context = withExp
+    ? `{...${compiler.context},...${expCompiler.compile(withExp, compiler.context)}}`
+    : TOP_CONTEXT;
 
-  // Emit the partial call, against the top context for a plain include or a
-  // merged scope for `include … with`.
-  const emit = withExp
-    ? `s+=await p[${path}]?.({...${compiler.context},...${expCompiler.compile(withExp, compiler.context)}})??"";`
-    : `s+=await p[${path}]?.(${TOP_CONTEXT})??"";`;
-
-  // `once`: render the first occurrence only. The registry lives in the root
-  // script's closure, so occurrences spread across different files (a root
-  // template and its partials) still deduplicate at runtime.
-  if (modifier === 'once') {
-    compiler.pushRaw(loc, `if(!inc_[${path}]){inc_[${path}]=1;${emit}}`);
+  if (modifier === 'last' && isStringLit(val)) {
+    // Mark every runtime occurrence. The root script resolves these markers
+    // after rendering and keeps only the last visible occurrence per path.
+    compiler.pushRaw(
+      loc,
+      '{',
+      'const ilm_="\\u0000JLAST"+il_n_+":"+(il_i_++)+"\\u0000";',
+      `const ilc_=${context};`,
+      `il_.set(ilm_,{path:${JSON.stringify(val.value)},render:async()=>{return (await p[${path}]?.(ilc_))??"";}});`,
+      's+=ilm_;',
+      '}',
+    );
 
     return;
   }
 
-  // `last`: emit only at the final occurrence within the template file,
-  // determined at compile time from the counts collected alongside partials.
-  // Static string paths only — a dynamic path has no stable identity to count.
-  if (modifier === 'last' && isStringLit(val)) {
-    const counts: Map<string, { total: number; emitted: number }> =
-      compiler.state.includeLast;
-    const entry = counts?.get(val.value);
+  const emit = `s+=await p[${path}]?.(${context})??"";`;
 
-    if (entry) {
-      entry.emitted += 1;
+  // `once`: render the first occurrence only. The registry lives in the root
+  // script's closure, so occurrences spread across different files (the root
+  // template and its partials) still deduplicate at runtime.
+  if (modifier === 'once') {
+    compiler.pushRaw(
+      loc,
+      `{const inc_p_=${path};if(!inc_.has(inc_p_)){inc_.add(inc_p_);s+=await p[inc_p_]?.(${context})??"";}}`,
+    );
 
-      if (entry.emitted < entry.total) {
-        // Not the last occurrence — emit nothing.
-        return;
-      }
-    }
+    return;
   }
 
   compiler.pushRaw(loc, emit);

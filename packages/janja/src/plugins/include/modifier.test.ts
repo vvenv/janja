@@ -9,6 +9,13 @@ const partials: Record<string, string> = {
   // deduplicates across different files rather than within one.
   'one-a': '1{{ include "shared" once }}',
   'one-b': '2{{ include "shared" once }}',
+  'last-a': 'A{{ include "greeting" last }}',
+  'last-b': 'B{{ include "greeting" last }}',
+  'measured-a': 'A{{ include "measured" last }}',
+  'measured-b': 'B{{ include "measured" last }}',
+  measured: '{{= value | count }}',
+  labelled: '{{= label }}',
+  row: '{{= label }}{{ include "greeting" last }}',
   shared: 'S',
 };
 
@@ -84,7 +91,33 @@ it('once tracks different paths independently', async () => {
   ).toBe('AB');
 });
 
-// `last` — the last occurrence within the template file renders.
+it('once handles object-prototype property names as normal paths', async () => {
+  const templates = new Map([
+    ['constructor', 'C'],
+    ['toString', 'T'],
+    ['__proto__', 'P'],
+  ]);
+  const safeLoader = async (path: string) => {
+    const template = templates.get(path);
+
+    if (template == null) {
+      throw new Error(`template not found: ${path}`);
+    }
+
+    return template;
+  };
+
+  expect(
+    await render(
+      '{{ include "constructor" once }}{{ include "constructor" once }}{{ include "toString" once }}{{ include "toString" once }}{{ include "__proto__" once }}{{ include "__proto__" once }}',
+      {},
+      { loader: safeLoader },
+    ),
+  ).toBe('CTP');
+});
+
+// `last` — the last visible occurrence in the entire render is placed at its
+// call site, including occurrences in nested partials and loop iterations.
 
 it('single include last renders normally', async () => {
   expect(await render('1{{ include "greeting" last }}2', {}, { loader })).toBe(
@@ -100,6 +133,58 @@ it('last renders the final site, earlier sites produce nothing', async () => {
       { loader },
     ),
   ).toBe('123Hello4');
+});
+
+it('last deduplicates across partials and renders at the final call site', async () => {
+  expect(
+    await render(
+      '{{ include "last-a" }}{{ include "last-b" }}',
+      {},
+      { loader },
+    ),
+  ).toBe('ABHello');
+});
+
+it('renders only the final include target', async () => {
+  let executions = 0;
+
+  expect(
+    await render(
+      '{{ include "measured-a" }}{{ include "measured-b" }}',
+      { value: 'Hello' },
+      {
+        loader,
+        filters: {
+          count(value: string) {
+            executions += 1;
+
+            return value;
+          },
+        },
+      },
+    ),
+  ).toBe('ABHello');
+  expect(executions).toBe(1);
+});
+
+it('last captures the context at the final loop occurrence', async () => {
+  expect(
+    await render(
+      '{{ for row of rows }}{{ include "labelled" with row last }}{{ endfor }}',
+      { rows: [{ label: 'A' }, { label: 'B' }] },
+      { loader },
+    ),
+  ).toBe('B');
+});
+
+it('last follows runtime order when a partial is included repeatedly', async () => {
+  expect(
+    await render(
+      '{{ for row of rows }}{{ include "row" with row }}{{ endfor }}',
+      { rows: [{ label: 'A' }, { label: 'B' }] },
+      { loader },
+    ),
+  ).toBe('ABHello');
 });
 
 it('last tracks different paths independently', async () => {

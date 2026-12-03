@@ -9,6 +9,7 @@ import { Context } from './context';
 import { CONTEXT, TOP_CONTEXT } from './param-names';
 import { Parser } from './parser';
 import type { BlockNode } from './plugins/block/syntax';
+import { pushIncludeLastRuntime } from './plugins/include/runtime';
 import { IncludeNode, isStringLit } from './plugins/include/syntax';
 import type { StylesheetNode } from './plugins/stylesheet/syntax';
 import { resolveSecurityLimits } from './security';
@@ -31,6 +32,8 @@ const PRELOAD_LOC: Loc = {
   start: { line: 1, column: 1 },
   end: { line: 1, column: 1 },
 };
+
+type IncludeLastState = { active: boolean };
 
 // Directives whose body is still the template's own top-level output
 const transparent = new Set(['IF', 'FOR']);
@@ -74,6 +77,7 @@ export class Compiler extends Context {
     cache?: LRUCache<CompiledTemplate>,
     private revalidate = true,
     private stream = false,
+    private includeLastState: IncludeLastState = { active: false },
   ) {
     super();
     this.cache = cache;
@@ -133,6 +137,10 @@ export class Compiler extends Context {
     await this.parseTemplates();
 
     if (this.isRoot) {
+      if (this.includeLastState.active) {
+        pushIncludeLastRuntime(this);
+      }
+
       if (this.partials.size || this.hasDynamicInclude) {
         const { maxIncludeDepth } = resolveSecurityLimits(
           (this.options as RendererOptions).security,
@@ -145,7 +153,7 @@ export class Compiler extends Context {
           null,
           `const ${TOP_CONTEXT}=${CONTEXT};`,
           'let d_=0;',
-          'const inc_={};',
+          'const inc_=new Set();',
           'const p={',
         );
 
@@ -205,11 +213,18 @@ export class Compiler extends Context {
       this.pushRaw(null, '];');
     }
 
-    this.flushable = this.isRoot && this.stream;
+    // Last includes are resolved after the complete page has rendered, so
+    // streaming must buffer the page to avoid flushing unresolved markers.
+    this.flushable =
+      this.isRoot && this.stream && !this.includeLastState.active;
 
     await this.compileNode(this.rootNode);
 
     this.flushable = false;
+
+    if (this.isRoot && this.includeLastState.active) {
+      this.pushRaw(null, 's=await il_resolve_(s);');
+    }
 
     this.end();
 
@@ -350,7 +365,6 @@ export class Compiler extends Context {
     const partials = new Map<string, IncludeNode>();
     const blocks: BlockNode[] = [];
     const stylesheets: StylesheetNode[] = [];
-    const includeLast = new Map<string, { total: number; emitted: number }>();
 
     const traverse = (node: SyntaxNode) => {
       if (node.type === 'INCLUDE') {
@@ -362,13 +376,7 @@ export class Compiler extends Context {
           }
 
           if (include.modifier === 'last') {
-            const existing = includeLast.get(include.val.value);
-
-            if (existing) {
-              existing.total += 1;
-            } else {
-              includeLast.set(include.val.value, { total: 1, emitted: 0 });
-            }
+            this.includeLastState.active = true;
           }
         } else {
           this.hasDynamicInclude = true;
@@ -387,8 +395,6 @@ export class Compiler extends Context {
     };
 
     traverse(this.rootNode);
-
-    this.state.includeLast = includeLast;
 
     return {
       partials,
@@ -466,7 +472,13 @@ export class Compiler extends Context {
     template: string,
   ) {
     try {
-      const { code } = await new Compiler(this.options).compile(
+      const { code } = await new Compiler(
+        this.options,
+        undefined,
+        true,
+        false,
+        this.includeLastState,
+      ).compile(
         template,
         false,
         this.partials,
