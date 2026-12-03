@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.5.0](https://github.com/vvenv/janja/compare/janja-v4.4.0...janja-v4.5.0) (2026-12-03)
+
+
+### Features
+
+* **include:** add support for `once` and `last` modifiers in include directive ([7fad178](https://github.com/vvenv/janja/commit/7fad178773f4df5aba8d7f8ee03e810653e156e3))
+
+
+### Bug Fixes
+
+* **format:** never scan tags inside multi-line comments ([dd669d8](https://github.com/vvenv/janja/commit/dd669d81ae870451ac7309ed8a5899d67116677b))
+
 ## [4.4.0](https://github.com/vvenv/janja/compare/janja-v4.3.0...janja-v4.4.0) (2026-12-01)
 
 
