@@ -13,6 +13,7 @@ import { TextDocument } from 'vscode-languageserver-textdocument';
 import {
   formatDocument,
   getCompletions,
+  getDefinition,
   getDiagnostics,
   getHover,
 } from './service.js';
@@ -38,6 +39,7 @@ export function startServer(connection: Connection) {
       completionProvider: { triggerCharacters: ['|', ' ', '{'] },
       hoverProvider: true,
       documentFormattingProvider: true,
+      definitionProvider: true,
     },
     serverInfo: { name: 'janja-language-server' },
   }));
@@ -133,6 +135,38 @@ export function startServer(connection: Connection) {
         newText: formatted,
       },
     ];
+  });
+
+  connection.onDefinition(({ textDocument, position }) => {
+    const document = documents.get(textDocument.uri);
+
+    if (!document) {
+      return null;
+    }
+
+    const def = getDefinition(document.getText(), document.offsetAt(position));
+
+    if (!def) {
+      return null;
+    }
+
+    // Resolve the include path relative to the current document's URI.
+    // new URL(relative, base) handles both relative and absolute paths.
+    let targetUri: string;
+
+    try {
+      targetUri = new URL(def.path, textDocument.uri).toString();
+    } catch {
+      return null;
+    }
+
+    return {
+      uri: targetUri,
+      range: {
+        start: { line: 0, character: 0 },
+        end: { line: 0, character: 0 },
+      },
+    };
   });
 
   documents.listen(connection);

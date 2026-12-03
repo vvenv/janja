@@ -1,6 +1,7 @@
 import {
   formatDocument,
   getCompletions,
+  getDefinition,
   getDiagnostics,
   getHover,
 } from 'janja-language-server/service';
@@ -125,6 +126,23 @@ export function activate(context: vscode.ExtensionContext) {
                 formatted,
               ),
             ];
+      },
+    }),
+    vscode.languages.registerDefinitionProvider('janja', {
+      provideDefinition(document, position) {
+        const def = getDefinition(
+          document.getText(),
+          document.offsetAt(position),
+        );
+
+        if (!def) {
+          return null;
+        }
+
+        // Resolve the include path relative to the current file's directory.
+        const targetUri = vscode.Uri.joinPath(document.uri, '..', def.path);
+
+        return new vscode.Location(targetUri, new vscode.Position(0, 0));
       },
     }),
   );

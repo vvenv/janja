@@ -148,6 +148,69 @@ export function formatDocument(text: string): string | null {
   }
 }
 
+export interface Definition {
+  /**
+   * The include path exactly as written in the template (e.g. `./header`).
+   * The caller is responsible for resolving it against the document's location.
+   */
+  path: string;
+  /** Zero-based offset of the first character of the string literal */
+  start: number;
+  /** Zero-based offset one past the last character of the string literal */
+  end: number;
+}
+
+/**
+ * When `offset` is inside the path string of an `{{ include "…" }}` or
+ * `{{ include '…' }}` directive, return the path and its span so the caller
+ * can open the referenced file (cmd+click / Go to Definition).
+ *
+ * Returns `null` when the cursor is not over an include path.
+ */
+export function getDefinition(text: string, offset: number): Definition | null {
+  // Walk backwards to find the nearest opening {{ that is not yet closed
+  const open = text.lastIndexOf('{{', offset);
+
+  if (open === -1 || text.lastIndexOf('}}', offset - 1) > open) {
+    return null;
+  }
+
+  // The text from {{ to the cursor
+  const inside = text.slice(open + 2, offset);
+
+  // Must start with an optional strip marker and the word "include"
+  if (!/^-?\s*include\s/.test(inside)) {
+    return null;
+  }
+
+  // Find a string literal that contains the offset.
+  // We scan the whole tag so a cursor anywhere on the path string matches.
+  const tagEnd = text.indexOf('}}', open);
+  const tagText =
+    tagEnd === -1 ? text.slice(open) : text.slice(open, tagEnd + 2);
+
+  // Match either 'path' or "path" in the include directive
+  const strRe = /(['"])((?:\\.|[^\\])*?)\1/g;
+
+  let match: RegExpExecArray | null;
+
+  while ((match = strRe.exec(tagText)) !== null) {
+    const litStart = open + match.index;
+    const litEnd = litStart + match[0].length;
+
+    // The cursor must land somewhere inside (or on the edges of) the literal
+    if (offset >= litStart && offset <= litEnd) {
+      return {
+        path: match[2],
+        start: litStart,
+        end: litEnd,
+      };
+    }
+  }
+
+  return null;
+}
+
 export interface Hover {
   /** Markdown */
   contents: string;

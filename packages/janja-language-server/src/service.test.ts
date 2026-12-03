@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import {
   formatDocument,
   getCompletions,
+  getDefinition,
   getDiagnostics,
   getHover,
 } from './service.js';
@@ -85,6 +86,52 @@ it('formats documents', () => {
   );
   expect(formatDocument('<p>\n  {{= a }}\n</p>')).toBeNull();
   expect(formatDocument('{{= a')).toBeNull();
+});
+
+it('returns the include path and span for cmd+click', () => {
+  // cursor anywhere inside the string literal
+  const text = 'hello\n{{ include "./partials/header.janja" }}\nworld';
+  const pathStart = text.indexOf('"');
+  const pathEnd = text.lastIndexOf('"') + 1;
+  const pathMid = Math.floor((pathStart + pathEnd) / 2);
+
+  expect(getDefinition(text, pathMid)).toEqual({
+    path: './partials/header.janja',
+    start: pathStart,
+    end: pathEnd,
+  });
+
+  // cursor on the opening quote
+  expect(getDefinition(text, pathStart)).toEqual({
+    path: './partials/header.janja',
+    start: pathStart,
+    end: pathEnd,
+  });
+
+  // cursor on the closing quote
+  expect(getDefinition(text, pathEnd)).toEqual({
+    path: './partials/header.janja',
+    start: pathStart,
+    end: pathEnd,
+  });
+
+  // single-quoted path
+  const single = "{{ include './footer' }}";
+  const sq = single.indexOf("'");
+  const eq = single.lastIndexOf("'") + 1;
+
+  expect(getDefinition(single, sq + 1)).toEqual({
+    path: './footer',
+    start: sq,
+    end: eq,
+  });
+
+  // cursor outside the include tag → null
+  expect(getDefinition(text, 0)).toBeNull();
+  expect(getDefinition(text, text.length - 1)).toBeNull();
+
+  // cursor inside a non-include tag → null
+  expect(getDefinition('{{= "hello" }}', 5)).toBeNull();
 });
 
 it('documents directives and built-in filters on hover', () => {
