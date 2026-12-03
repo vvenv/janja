@@ -19,7 +19,7 @@ janja watch ./templates ./compiled --recursive
 # validate templates in CI
 janja check ./templates --recursive
 
-# normalise the spacing inside tags (--check to only report)
+# normalise Janja tags and reindent HTML (--check to only report)
 janja format ./templates --recursive
 ```
 

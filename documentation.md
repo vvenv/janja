@@ -288,7 +288,7 @@ janja check ./templates --recursive --strict   # unknown filters fail too
 
 ### Format Command
 
-Normalise the spacing inside tags (`{{=name|upper}}` becomes `{{= name | upper }}`). Text between tags is never touched, and a tag that cannot be parsed is left as written:
+Normalise Janja tags and reindent HTML, including multiline tag attributes and block directives. Text content and whitespace-sensitive elements are preserved; a tag that cannot be safely parsed is left as written:
 
 ```bash
 janja format ./templates --recursive
@@ -459,7 +459,7 @@ formatTemplate('<p>{{=name|upper}}</p>{{if a  eq 1}}x{{endif}}');
 // '<p>{{= name | upper }}</p>{{ if a eq 1 }}x{{ endif }}'
 ```
 
-Only the inside of tags changes; text, whitespace-control markers and multi-line comments are kept as they are. A tag is only rewritten when the result provably parses to the same expression.
+Janja expressions are rewritten only when the result provably parses to the same expression. By default, HTML elements and block directives are reindented; multiline attributes are indented under their opening tag and closing delimiters align with the tag. Text content, whitespace-sensitive elements and multi-line comments are preserved. Pass `{ html: false }` to only normalize Janja tags.
 
 ### createFileLoader()
 

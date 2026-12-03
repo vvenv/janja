@@ -1,8 +1,10 @@
 import { indentCss } from './format-css';
 import {
+  endsHtmlTag,
   type HtmlFormatOptions,
   type Piece,
   scanLine,
+  startsMultilineHtmlTag,
 } from './format-html-scan';
 import { indentJs } from './format-js';
 
@@ -26,6 +28,10 @@ export function indentHtml(source: string, options: HtmlFormatOptions) {
 
   let depth = 0;
   let sensitive: string | null = null;
+  // Attribute lines sit one level under the tag; its closing delimiter aligns
+  // with the opener. `openedElement` lets a split self-closing custom tag undo
+  // the depth counted when its first line was scanned.
+  let multilineTag: { baseDepth: number; openedElement: boolean } | null = null;
   /** Raw lines inside a reindented body (`stylesheet` / `script` / `style`). */
   let bodyBuf: string[] | null = null;
 
@@ -37,6 +43,25 @@ export function indentHtml(source: string, options: HtmlFormatOptions) {
   for (const line of lines) {
     const leading = line.match(/^[ \t]*/)?.[0].length ?? 0;
     const content = line.slice(leading);
+
+    if (multilineTag) {
+      const closesTag = endsHtmlTag(content, options);
+      const delimiterOnly = /^(?:\/\s*)?>\s*$/.test(content);
+      const lineDepth = multilineTag.baseDepth + (delimiterOnly ? 0 : 1);
+
+      out.push(content.length === 0 ? '' : pad.repeat(lineDepth) + content);
+
+      if (closesTag) {
+        if (multilineTag.openedElement && /\/\s*>\s*$/.test(content)) {
+          depth = Math.max(0, depth - 1);
+        }
+
+        multilineTag = null;
+      }
+
+      continue;
+    }
+
     const { pieces, prefixClosers } = scanLine(content, options, state);
     const activeSensitive = sensitive;
     const closesSensitive =
@@ -85,6 +110,13 @@ export function indentHtml(source: string, options: HtmlFormatOptions) {
 
     out.push(content.length === 0 ? '' : pad.repeat(lineDepth) + content);
     applyDepth(pieces);
+
+    if (!state.inComment && startsMultilineHtmlTag(content, options)) {
+      multilineTag = {
+        baseDepth: lineDepth,
+        openedElement: pieces.some((piece) => piece.kind === 'open'),
+      };
+    }
 
     // The opening `<tag` was counted on an earlier line. A standalone `/>`
     // closes that element after this continuation line has been indented.

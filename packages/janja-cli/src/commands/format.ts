@@ -12,7 +12,7 @@ export interface FormatResult {
 }
 
 export const formatCommand = new Command('format')
-  .description('Normalise the spacing inside template tags')
+  .description('Normalise Janja tags and reindent HTML')
   .argument('<input>', 'Template file or directory')
   .option('-r, --recursive', 'Also format templates in subdirectories')
   .option('--check', 'Only report files that would change; do not write')

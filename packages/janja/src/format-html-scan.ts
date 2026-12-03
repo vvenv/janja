@@ -62,6 +62,23 @@ export type Piece =
   | { kind: 'mid' }
   | { kind: 'other' };
 
+/** True when a line starts an HTML opening tag that continues on later lines. */
+export function startsMultilineHtmlTag(
+  line: string,
+  options: HtmlFormatOptions,
+): boolean {
+  const start = line.match(/^\s*<[A-Za-z][A-Za-z0-9:-]*/);
+
+  return Boolean(
+    start && endOfHtmlTag(`${line} `, start[0].length, options) > line.length,
+  );
+}
+
+/** True when a continuation line contains the end of an HTML tag. */
+export function endsHtmlTag(line: string, options: HtmlFormatOptions): boolean {
+  return endOfHtmlTag(`${line} `, 0, options) <= line.length;
+}
+
 /** Scan one line for HTML and Janja constructs that affect indentation. */
 export function scanLine(
   line: string,

@@ -134,7 +134,7 @@ it('reindents HTML and block directives', () => {
   expect(formatTemplate(formatted)).toBe(formatted);
 });
 
-it('aligns the parent closing tag after a multi-line self-closing element', () => {
+it('indents multiline attributes and aligns the closing delimiter with the tag', () => {
   const template = `<svg class="icon" viewBox="0 0 14 10">
   <path
     fill-rule="evenodd"
@@ -147,8 +147,37 @@ it('aligns the parent closing tag after a multi-line self-closing element', () =
     fill-rule="evenodd"
     d="M13.308.308a.5.5 0 0 1 0 .708L5.854 8.47a.5.5 0 0 1-.708 0L.692 4.015a.5.5 0 1 1 .708-.708L5.5 7.408 12.6.308a.5.5 0 0 1 .708 0Z"
     fill="currentColor"
-    />
+  />
 </svg>`;
+
+  expect(formatTemplate(template)).toBe(expected);
+  expect(formatTemplate(expected)).toBe(expected);
+});
+
+it('indents multiline Janja HTML attributes without changing directive nesting', () => {
+  const template = `<div>
+{{ if customer.avatar_url }}
+<img
+class="account-profile__avatar"
+src="{{= customer.avatar_url }}"
+alt=""
+width="64"
+height="64"
+/>
+{{ endif }}
+</div>`;
+
+  const expected = `<div>
+  {{ if customer.avatar_url }}
+    <img
+      class="account-profile__avatar"
+      src="{{= customer.avatar_url }}"
+      alt=""
+      width="64"
+      height="64"
+    />
+  {{ endif }}
+</div>`;
 
   expect(formatTemplate(template)).toBe(expected);
   expect(formatTemplate(expected)).toBe(expected);
