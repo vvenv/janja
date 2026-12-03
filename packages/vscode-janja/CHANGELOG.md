@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.6](https://github.com/vvenv/janja/compare/vscode-janja-v0.1.5...vscode-janja-v0.1.6) (2026-12-03)
+
+
+### Features
+
+* **icon:** add file icons for Janja language support ([0c1e8f8](https://github.com/vvenv/janja/commit/0c1e8f8f2baf5594fe8fb2582835f126bc5cca05))
+
 ## [0.1.5](https://github.com/vvenv/janja/compare/vscode-janja-v0.1.4...vscode-janja-v0.1.5) (2026-12-01)
 
 

@@ -2,7 +2,7 @@
   "name": "vscode-janja",
   "displayName": "Janja",
   "description": "Syntax highlighting, diagnostics, completions, hover and formatting for Janja templates",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": true,
   "publisher": "vvenv",
   "license": "MIT",
