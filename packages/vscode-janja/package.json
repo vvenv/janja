@@ -28,10 +28,8 @@
     "Linters",
     "Formatters"
   ],
+  "icon": "icons/janja.png",
   "main": "./dist/extension.cjs",
-  "activationEvents": [
-    "onLanguage:janja"
-  ],
   "contributes": {
     "languages": [
       {
@@ -43,7 +41,11 @@
         "extensions": [
           ".janja"
         ],
-        "configuration": "./language-configuration.json"
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/janja-light.svg",
+          "dark": "./icons/janja-dark.svg"
+        }
       }
     ],
     "grammars": [

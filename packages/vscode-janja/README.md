@@ -2,6 +2,7 @@
 
 Language support for [Janja](https://github.com/vvenv/janja) templates (`.janja` files).
 
+- **File icon** for `.janja` in the explorer (used when the active file-icon theme has no Janja-specific icon)
 - **Syntax highlighting** for output tags, directives, comments and expressions, embedded in HTML
 - **Diagnostics** as you type: the same syntax errors rendering would report, plus warnings for unknown filters
 - **Completions** for directives (with snippets for block directives), built-in filters after `|`, and expression keywords
