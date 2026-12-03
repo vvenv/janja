@@ -13,6 +13,37 @@ const kinds = {
   filter: vscode.CompletionItemKind.Function,
 };
 
+/** The marker file that designates the root of a Janja theme. */
+const ROOT_MARKER = 'janja.json';
+
+/**
+ * Walk up from `start` (a file URI) until a directory containing
+ * `janja.json` is found, so include paths resolve against the theme root
+ * instead of the current file's directory. Returns `null` when no marker
+ * exists before the filesystem root.
+ */
+async function findThemeRoot(start: vscode.Uri): Promise<vscode.Uri | null> {
+  let dir = vscode.Uri.joinPath(start, '..');
+
+  while (true) {
+    try {
+      await vscode.workspace.fs.stat(vscode.Uri.joinPath(dir, ROOT_MARKER));
+
+      return dir;
+    } catch {
+      // No marker here, keep walking up.
+    }
+
+    const parent = vscode.Uri.joinPath(dir, '..');
+
+    if (parent.path === dir.path) {
+      return null;
+    }
+
+    dir = parent;
+  }
+}
+
 export function activate(context: vscode.ExtensionContext) {
   const diagnostics = vscode.languages.createDiagnosticCollection('janja');
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -129,7 +160,7 @@ export function activate(context: vscode.ExtensionContext) {
       },
     }),
     vscode.languages.registerDefinitionProvider('janja', {
-      provideDefinition(document, position) {
+      async provideDefinition(document, position) {
         const def = getDefinition(
           document.getText(),
           document.offsetAt(position),
@@ -139,10 +170,17 @@ export function activate(context: vscode.ExtensionContext) {
           return null;
         }
 
-        // Resolve the include path relative to the current file's directory.
-        const targetUri = vscode.Uri.joinPath(document.uri, '..', def.path);
+        // Include paths are theme-root-relative: walk up from the document
+        // to the nearest janja.json. Without a marker, fall back to the
+        // document's own directory.
+        const root =
+          (await findThemeRoot(document.uri)) ??
+          vscode.Uri.joinPath(document.uri, '..');
 
-        return new vscode.Location(targetUri, new vscode.Position(0, 0));
+        return new vscode.Location(
+          vscode.Uri.joinPath(root, def.path),
+          new vscode.Position(0, 0),
+        );
       },
     }),
   );

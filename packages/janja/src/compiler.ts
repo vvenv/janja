@@ -139,10 +139,13 @@ export class Compiler extends Context {
         );
 
         // Alias the render data before partials shadow `c` with their argument.
+        // `inc_` tracks `include … once` occurrences across the whole render,
+        // root template and partials alike (they share this closure).
         this.pushRaw(
           null,
           `const ${TOP_CONTEXT}=${CONTEXT};`,
           'let d_=0;',
+          'const inc_={};',
           'const p={',
         );
 
@@ -347,6 +350,7 @@ export class Compiler extends Context {
     const partials = new Map<string, IncludeNode>();
     const blocks: BlockNode[] = [];
     const stylesheets: StylesheetNode[] = [];
+    const includeLast = new Map<string, { total: number; emitted: number }>();
 
     const traverse = (node: SyntaxNode) => {
       if (node.type === 'INCLUDE') {
@@ -355,6 +359,16 @@ export class Compiler extends Context {
         if (isStringLit(include.val)) {
           if (!partials.has(include.val.value)) {
             partials.set(include.val.value, include);
+          }
+
+          if (include.modifier === 'last') {
+            const existing = includeLast.get(include.val.value);
+
+            if (existing) {
+              existing.total += 1;
+            } else {
+              includeLast.set(include.val.value, { total: 1, emitted: 0 });
+            }
           }
         } else {
           this.hasDynamicInclude = true;
@@ -373,6 +387,8 @@ export class Compiler extends Context {
     };
 
     traverse(this.rootNode);
+
+    this.state.includeLast = includeLast;
 
     return {
       partials,

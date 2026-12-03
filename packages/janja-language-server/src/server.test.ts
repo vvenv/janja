@@ -1,4 +1,7 @@
 /* eslint-disable no-template-curly-in-string */
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import {
@@ -57,11 +60,11 @@ const published = () =>
     waiting = resolve;
   });
 
-async function open(text: string) {
+async function open(text: string, documentUri = uri) {
   const done = published();
 
   await client.sendNotification('textDocument/didOpen', {
-    textDocument: { uri, languageId: 'janja', version: 1, text },
+    textDocument: { uri: documentUri, languageId: 'janja', version: 1, text },
   });
   await done;
 }
@@ -96,6 +99,7 @@ it('announces its capabilities', async () => {
       completionProvider: { triggerCharacters: ['|', ' ', '{'] },
       hoverProvider: true,
       documentFormattingProvider: true,
+      definitionProvider: true,
     },
     serverInfo: { name: 'janja-language-server' },
   });
@@ -226,4 +230,58 @@ it('formats documents', async () => {
       options: { tabSize: 2, insertSpaces: true },
     }),
   ).toEqual([]);
+});
+
+it('resolves go-to-definition against the janja.json theme root', async () => {
+  // A real theme layout on disk: the marker file sits at the theme root,
+  // the document lives in a subdirectory.
+  const root = await mkdtemp(join(tmpdir(), 'janja-theme-'));
+
+  await writeFile(join(root, 'janja.json'), '{}');
+  await mkdir(join(root, 'snippets'));
+  await mkdir(join(root, 'sections'));
+  await writeFile(join(root, 'snippets', 'icon.janja'), 'x');
+
+  const fileUri = `file://${join(root, 'sections', 'hero.janja')}`;
+  const text = '{{ include "snippets/icon" }}';
+
+  // col 13 lands inside the string literal "snippets/icon"
+  const col = text.indexOf('"') + 3;
+
+  await open(text, fileUri);
+
+  const result: any = await client.sendRequest('textDocument/definition', {
+    textDocument: { uri: fileUri },
+    position: { line: 0, character: col },
+  });
+
+  // Target is rooted at the janja.json directory, not the document's own
+  expect(result).toMatchObject({
+    uri: `file://${join(root, 'snippets', 'icon')}`,
+    range: { start: { line: 0, character: 0 } },
+  });
+});
+
+it('falls back to the document directory without a janja.json marker', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'janja-plain-'));
+
+  await mkdir(join(root, 'sections'));
+  await mkdir(join(root, 'sections', 'snippets'));
+  await writeFile(join(root, 'sections', 'snippets', 'icon.janja'), 'x');
+
+  const fileUri = `file://${join(root, 'sections', 'hero.janja')}`;
+  const text = '{{ include "snippets/icon" }}';
+  const col = text.indexOf('"') + 3;
+
+  await open(text, fileUri);
+
+  const result: any = await client.sendRequest('textDocument/definition', {
+    textDocument: { uri: fileUri },
+    position: { line: 0, character: col },
+  });
+
+  expect(result).toMatchObject({
+    uri: `file://${join(root, 'sections', 'snippets', 'icon')}`,
+    range: { start: { line: 0, character: 0 } },
+  });
 });

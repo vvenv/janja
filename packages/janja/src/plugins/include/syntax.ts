@@ -2,6 +2,8 @@ import type { Exp, LitExp } from '../../exp/exp-types';
 import { Traversal } from '../../syntax-nodes';
 import type { Loc, Strip } from '../../types';
 
+export type IncludeModifier = 'once' | 'last' | null;
+
 export function isStringLit(exp: {
   type: string;
   value?: unknown;
@@ -17,6 +19,7 @@ export class IncludeNode extends Traversal {
     public readonly loc: Loc,
     public readonly strip: Strip,
     public readonly withExp: Exp | null = null,
+    public readonly modifier: IncludeModifier = null,
   ) {
     super();
   }

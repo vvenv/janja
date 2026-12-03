@@ -165,9 +165,13 @@
 ```janja
 {{ include path }}
 {{ include path with expr }}
+{{ include path once }}
+{{ include path last }}
 ```
 
 在当前位置渲染另一个模板。`path` 是求值为字符串的表达式，交给渲染器的 `loader`；它代表什么由 loader 决定。字符串字面量路径会提前编译；非字面量路径在渲染时查同一张 partial 表——用 `preloadIncludes` 预编译仅动态引用的候选（并收集其 `stylesheet`）。表中没有的路径输出为空。不带 `with` 时，被包含模板看到包含方的顶层上下文；带 `with expr` 时，在周围作用域上叠加 `expr` 的属性。模板可以直接或间接地包含自己；渲染时包含嵌套超过 100 层会报错。字面量路径加载失败是编译错误。
+
+末尾的 `once` 或 `last` 关键字（写在路径或 `with` 表达式之后）标记这是同一路径的多次引入之一、只应渲染一次。`once` 渲染第一次出现、跳过之后的——不同文件（根模板与其 partial）中的出现也计入；注册表每次渲染都是新的，所以循环里 include 的 partial 也整次渲染只出一次。`last` 渲染**同一模板文件内**最后一次出现位置的调用、更早的位置不输出，基于编译期计数——仅支持静态字符串路径，动态路径的 `last` 退化为普通 include。只有 `once` 会查询注册表：已被 `once` 渲染过的路径，普通 include 仍会照常渲染。
 
 ### 5.8 `block` 和 `super`
 

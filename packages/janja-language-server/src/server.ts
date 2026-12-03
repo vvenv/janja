@@ -1,3 +1,6 @@
+import { access } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   type CompletionItem,
   CompletionItemKind,
@@ -19,6 +22,43 @@ import {
 } from './service.js';
 
 export * from './service.js';
+
+/** The marker file that designates the root of a Janja theme. */
+export const ROOT_MARKER = 'janja.json';
+
+/**
+ * Walk up from `fileUri` (a `file://` URI) until a directory containing
+ * `janja.json` is found. Returns that directory as a URI with a trailing
+ * slash, or `null` if none is found before the filesystem root.
+ */
+export async function findThemeRoot(fileUri: string): Promise<string | null> {
+  let dir: string;
+
+  try {
+    dir = dirname(fileURLToPath(fileUri));
+  } catch {
+    return null;
+  }
+
+  while (true) {
+    try {
+      await access(`${dir}/${ROOT_MARKER}`);
+
+      return `${pathToFileURL(dir).toString()}/`;
+    } catch {
+      // not here, go up
+    }
+
+    const parent = dirname(dir);
+
+    if (parent === dir) {
+      // reached the filesystem root without finding the marker
+      return null;
+    }
+
+    dir = parent;
+  }
+}
 
 const completionKinds = {
   directive: CompletionItemKind.Keyword,
@@ -137,7 +177,7 @@ export function startServer(connection: Connection) {
     ];
   });
 
-  connection.onDefinition(({ textDocument, position }) => {
+  connection.onDefinition(async ({ textDocument, position }) => {
     const document = documents.get(textDocument.uri);
 
     if (!document) {
@@ -150,12 +190,16 @@ export function startServer(connection: Connection) {
       return null;
     }
 
-    // Resolve the include path relative to the current document's URI.
-    // new URL(relative, base) handles both relative and absolute paths.
+    // Walk up from the document to the nearest janja.json; fall back to the
+    // document's own directory when no marker is found.
+    const themeRoot =
+      (await findThemeRoot(textDocument.uri)) ??
+      new URL('.', textDocument.uri).toString();
+
     let targetUri: string;
 
     try {
-      targetUri = new URL(def.path, textDocument.uri).toString();
+      targetUri = new URL(def.path, themeRoot).toString();
     } catch {
       return null;
     }

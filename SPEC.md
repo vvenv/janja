@@ -161,9 +161,13 @@ A macro is a named, parameterised piece of template. `call` invokes it and write
 ```janja
 {{ include path }}
 {{ include path with expr }}
+{{ include path once }}
+{{ include path last }}
 ```
 
 Renders another template in place. `path` is an expression that evaluates to a string handed to the renderer's `loader`; what it means is up to the loader. A string literal path is resolved and compiled ahead of time. A non-literal path is looked up at render time in the same partial table — use the renderer's `preloadIncludes` option to compile candidates that are only named dynamically (and to collect their `stylesheet` bodies for `{{ stylesheets }}`). A path that is not in that table renders as empty. Without `with`, the included template sees the top-level context of the including template, including names assigned at the top level before the `include` — not names from a surrounding `for` or `with` block. With `with expr`, `expr` is evaluated in the surrounding scope and the included template runs in a new scope that is the surrounding scope's names overlaid with the properties of that value (the value wins on a name clash). This is the opposite of the `with` *directive*, which replaces the scope with only the value's properties. A template may include itself, directly or through other templates; includes nested more than 100 levels deep are an error when the template is rendered, which is what an include cycle that never ends runs into. A string-literal path that cannot be loaded is a compile error.
+
+A trailing `once` or `last` keyword (after the path, or after the `with` expression) marks the include as one of several occurrences of the same path that should render only once. `once` renders the first occurrence and skips the later ones — occurrences in different files (the root template and its partials) count too, and the registry is fresh for every render, so a partial included from a loop still renders once per render. `last` renders the occurrence at the position of the final one within the same template file and emits nothing at the earlier positions, using compile-time counts — static string paths only; with a dynamic path `last` degrades to a plain include. Only `once` sites consult the registry: a plain include of a path that was already rendered by a `once` site still renders.
 
 ### 5.8 `block` and `super`
 

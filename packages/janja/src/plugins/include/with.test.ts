@@ -4,70 +4,71 @@ import { parse, render } from '../../../test/__helper';
 it('parses include with', async () => {
   expect(await parse('{{ include "part" with section }}'))
     .toMatchInlineSnapshot(`
-    RootNode {
-      "body": [
-        IncludeNode {
-          "body": undefined,
-          "loc": {
-            "end": {
-              "column": 34,
-              "line": 1,
-            },
-            "start": {
-              "column": 1,
-              "line": 1,
-            },
-          },
-          "strip": {
-            "after": false,
-            "before": false,
-          },
-          "type": "INCLUDE",
-          "val": {
+      RootNode {
+        "body": [
+          IncludeNode {
+            "body": undefined,
             "loc": {
               "end": {
-                "column": 18,
+                "column": 34,
                 "line": 1,
               },
               "start": {
-                "column": 12,
+                "column": 1,
                 "line": 1,
               },
             },
-            "raw": ""part"",
-            "type": "LIT",
-            "value": "part",
-          },
-          "withExp": {
-            "loc": {
-              "end": {
-                "column": 31,
-                "line": 1,
-              },
-              "start": {
-                "column": 24,
-                "line": 1,
-              },
+            "modifier": null,
+            "strip": {
+              "after": false,
+              "before": false,
             },
-            "raw": "section",
-            "type": "ID",
-            "value": "section",
+            "type": "INCLUDE",
+            "val": {
+              "loc": {
+                "end": {
+                  "column": 18,
+                  "line": 1,
+                },
+                "start": {
+                  "column": 12,
+                  "line": 1,
+                },
+              },
+              "raw": ""part"",
+              "type": "LIT",
+              "value": "part",
+            },
+            "withExp": {
+              "loc": {
+                "end": {
+                  "column": 31,
+                  "line": 1,
+                },
+                "start": {
+                  "column": 24,
+                  "line": 1,
+                },
+              },
+              "raw": "section",
+              "type": "ID",
+              "value": "section",
+            },
+          },
+        ],
+        "loc": {
+          "end": {
+            "column": 34,
+            "line": 1,
+          },
+          "start": {
+            "column": 1,
+            "line": 1,
           },
         },
-      ],
-      "loc": {
-        "end": {
-          "column": 34,
-          "line": 1,
-        },
-        "start": {
-          "column": 1,
-          "line": 1,
-        },
-      },
-      "type": "TEMPLATE",
-    }
-  `);
+        "type": "TEMPLATE",
+      }
+    `);
 });
 
 it('parses include with a variable path', async () => {
@@ -86,6 +87,7 @@ it('parses include with a variable path', async () => {
               "line": 1,
             },
           },
+          "modifier": null,
           "strip": {
             "after": false,
             "before": false,

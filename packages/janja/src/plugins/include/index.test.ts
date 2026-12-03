@@ -39,6 +39,7 @@ it('include', async () => {
               "line": 1,
             },
           },
+          "modifier": null,
           "strip": {
             "after": false,
             "before": false,
@@ -73,6 +74,7 @@ it('include', async () => {
               "line": 1,
             },
           },
+          "modifier": null,
           "strip": {
             "after": false,
             "before": false,
@@ -107,6 +109,7 @@ it('include', async () => {
               "line": 1,
             },
           },
+          "modifier": null,
           "strip": {
             "after": false,
             "before": false,
