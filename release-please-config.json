@@ -4,7 +4,7 @@
   "packages": {
     "packages/eslint-plugin-janja": { "release-as": "" },
     "packages/janja": { "release-as": "" },
-    "packages/janja-cli": { "release-as": "", "skip-github-release": true },
+    "packages/janja-cli": { "release-as": "" },
     "packages/janja-express": { "release-as": "" },
     "packages/janja-fastify": { "release-as": "" },
     "packages/janja-koa": { "release-as": "" },
