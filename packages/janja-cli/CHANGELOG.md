@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.1.0](https://github.com/vvenv/janja/compare/janja-cli-v3.0.5...janja-cli-v3.1.0) (2026-12-03)
+
+
+### Features
+
+* **format:** enhance Janja tag normalization and HTML indentation ([4828aba](https://github.com/vvenv/janja/commit/4828abaa10e8749bff217700a56f89bd889166b9))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * janja bumped to 4.8.0
+
 ## [3.0.5](https://github.com/vvenv/janja/compare/janja-cli-v3.0.4...janja-cli-v3.0.5) (2026-12-03)
 
 

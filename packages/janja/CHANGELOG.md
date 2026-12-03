@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.8.0](https://github.com/vvenv/janja/compare/janja-v4.7.0...janja-v4.8.0) (2026-12-03)
+
+
+### Features
+
+* **format:** enhance Janja tag normalization and HTML indentation ([4828aba](https://github.com/vvenv/janja/commit/4828abaa10e8749bff217700a56f89bd889166b9))
+
 ## [4.7.0](https://github.com/vvenv/janja/compare/janja-v4.6.0...janja-v4.7.0) (2026-12-03)
 
 
