@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.7.0](https://github.com/vvenv/janja/compare/janja-v4.6.0...janja-v4.7.0) (2026-12-03)
+
+
+### Features
+
+* **include:** enhance `last` modifier functionality for includes ([ced458b](https://github.com/vvenv/janja/commit/ced458b4ba30b7e9c7aa75ae7ff53d2a2de87631))
+
 ## [4.6.0](https://github.com/vvenv/janja/compare/janja-v4.5.0...janja-v4.6.0) (2026-12-03)
 
 
