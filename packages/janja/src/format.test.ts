@@ -134,6 +134,26 @@ it('reindents HTML and block directives', () => {
   expect(formatTemplate(formatted)).toBe(formatted);
 });
 
+it('aligns the parent closing tag after a multi-line self-closing element', () => {
+  const template = `<svg class="icon" viewBox="0 0 14 10">
+  <path
+    fill-rule="evenodd"
+    d="M13.308.308a.5.5 0 0 1 0 .708L5.854 8.47a.5.5 0 0 1-.708 0L.692 4.015a.5.5 0 1 1 .708-.708L5.5 7.408 12.6.308a.5.5 0 0 1 .708 0Z"
+    fill="currentColor"
+    />
+  </svg>`;
+  const expected = `<svg class="icon" viewBox="0 0 14 10">
+  <path
+    fill-rule="evenodd"
+    d="M13.308.308a.5.5 0 0 1 0 .708L5.854 8.47a.5.5 0 0 1-.708 0L.692 4.015a.5.5 0 1 1 .708-.708L5.5 7.408 12.6.308a.5.5 0 0 1 .708 0Z"
+    fill="currentColor"
+    />
+</svg>`;
+
+  expect(formatTemplate(template)).toBe(expected);
+  expect(formatTemplate(expected)).toBe(expected);
+});
+
 it('leaves whitespace-sensitive elements alone', () => {
   const template = `<div>
   <pre>
