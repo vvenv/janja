@@ -4,8 +4,13 @@ permissions:
   contents: read
 
 on:
-  release:
-    types: [created]
+  # The manifest only changes in a release-please merge commit, where one
+  # push bumps every released package. Triggering on `release` would fire
+  # once per package (each `pnpm -r publish` already publishes all of them,
+  # so the extra runs fail with 409s and fan out Docs via workflow_run).
+  push:
+    branches: [main]
+    paths: ['.release-please-manifest.json']
   workflow_dispatch:
 
 # Never cancel a publish half way through
