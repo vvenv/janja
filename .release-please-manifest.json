@@ -1,11 +1,11 @@
 {
-  "packages/eslint-plugin-janja": "2.0.5",
-  "packages/janja": "4.6.0",
-  "packages/janja-cli": "3.0.4",
-  "packages/janja-express": "0.1.8",
-  "packages/janja-fastify": "0.1.8",
-  "packages/janja-koa": "0.1.8",
-  "packages/janja-language-server": "0.1.8",
-  "packages/vite-plugin-janja": "0.1.8",
-  "packages/vscode-janja": "0.1.8"
+  "packages/eslint-plugin-janja": "2.0.6",
+  "packages/janja": "4.7.0",
+  "packages/janja-cli": "3.0.5",
+  "packages/janja-express": "0.1.9",
+  "packages/janja-fastify": "0.1.9",
+  "packages/janja-koa": "0.1.9",
+  "packages/janja-language-server": "0.1.9",
+  "packages/vite-plugin-janja": "0.1.9",
+  "packages/vscode-janja": "0.1.9"
 }
