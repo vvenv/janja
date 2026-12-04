@@ -351,6 +351,35 @@ it('reindents JS inside script elements', () => {
   expect(formatTemplate(expected)).toBe(expected);
 });
 
+it('aligns same-line JS branch closers with the matching block', () => {
+  const template = `<script>
+if (shareButton) {
+  if (typeof navigator.share !== "function") {
+    shareButton.hidden = true;
+    } else {
+    shareButton.addEventListener("click", () => {
+      void navigator.share({ title: {{= product.title | json }} });
+    });
+  }
+}
+</script>`;
+
+  const expected = `<script>
+  if (shareButton) {
+    if (typeof navigator.share !== "function") {
+      shareButton.hidden = true;
+    } else {
+      shareButton.addEventListener("click", () => {
+        void navigator.share({ title: {{= product.title | json }} });
+      });
+    }
+  }
+</script>`;
+
+  expect(formatTemplate(template)).toBe(expected);
+  expect(formatTemplate(expected)).toBe(expected);
+});
+
 it('does not break apart tags inside HTML attributes', () => {
   const template = `<section class="x{{ if on }} is-on{{ endif }}">
   <p>hi</p>

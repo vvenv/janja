@@ -21,14 +21,24 @@ export function indentJs(source: string, tabWidth: number) {
     }
 
     const { opens, closes } = countJsBraces(content);
-    const lineDepth =
-      closes > opens ? Math.max(0, depth - (closes - opens)) : depth;
+    const leadingClosers = countLeadingClosingBraces(content);
+    const lineDepth = Math.max(0, depth - leadingClosers);
 
     out.push(pad.repeat(lineDepth) + content);
     depth = Math.max(0, depth + opens - closes);
   }
 
   return out.join(eol);
+}
+
+function countLeadingClosingBraces(line: string) {
+  let count = 0;
+
+  while (line[count] === '}') {
+    count += 1;
+  }
+
+  return count;
 }
 
 function countJsBraces(line: string): { opens: number; closes: number } {
