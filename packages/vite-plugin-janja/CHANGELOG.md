@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.12](https://github.com/vvenv/janja/compare/vite-plugin-janja-v0.1.11...vite-plugin-janja-v0.1.12) (2026-12-04)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * janja bumped to 4.10.0
+  * peerDependencies
+    * janja bumped to 4.10.0
+
 ## [0.1.11](https://github.com/vvenv/janja/compare/vite-plugin-janja-v0.1.10...vite-plugin-janja-v0.1.11) (2026-12-03)
 
 

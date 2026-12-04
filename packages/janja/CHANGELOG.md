@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.10.0](https://github.com/vvenv/janja/compare/janja-v4.9.0...janja-v4.10.0) (2026-12-04)
+
+
+### Features
+
+* **format:** improve JS indentation by counting leading closing braces ([2d925ba](https://github.com/vvenv/janja/commit/2d925ba9679438f392c6147dca27d93304d6ede1))
+
 ## [4.9.0](https://github.com/vvenv/janja/compare/janja-v4.8.0...janja-v4.9.0) (2026-12-03)
 
 

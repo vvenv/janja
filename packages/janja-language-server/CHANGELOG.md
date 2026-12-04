@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.12](https://github.com/vvenv/janja/compare/janja-language-server-v0.1.11...janja-language-server-v0.1.12) (2026-12-04)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * janja bumped to 4.10.0
+
 ## [0.1.11](https://github.com/vvenv/janja/compare/janja-language-server-v0.1.10...janja-language-server-v0.1.11) (2026-12-03)
 
 
