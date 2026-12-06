@@ -67,8 +67,8 @@ export type Token = CommentToken | DirectiveToken | OutputToken | TextToken;
 
 /**
  * A filter receives the piped value followed by the arguments written in the
- * template. `this` is the context the expression is evaluated in. It may
- * return a promise.
+ * template. `this` is the context the expression is evaluated in and can supply
+ * default values for omitted filter arguments. It may return a promise.
  */
 export type Filter<
   Value = any,

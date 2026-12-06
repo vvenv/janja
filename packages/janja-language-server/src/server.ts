@@ -1,7 +1,11 @@
 import { access, readFile } from 'node:fs/promises';
 import { dirname, extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parseProjectFilters, PROJECT_CONFIG } from 'janja';
+import {
+  parseProjectFilterDocs,
+  parseProjectFilters,
+  PROJECT_CONFIG,
+} from 'janja';
 import {
   type CompletionItem,
   CompletionItemKind,
@@ -61,20 +65,26 @@ export async function findThemeRoot(fileUri: string): Promise<string | null> {
   }
 }
 
-async function getProjectFilters(uri: string): Promise<string[]> {
+async function getProjectConfig(uri: string): Promise<string> {
   const root = await findThemeRoot(uri);
 
   if (!root) {
-    return [];
+    return '';
   }
 
   try {
-    return parseProjectFilters(
-      await readFile(new URL(ROOT_MARKER, root), 'utf8'),
-    );
+    return await readFile(new URL(ROOT_MARKER, root), 'utf8');
   } catch {
-    return [];
+    return '';
   }
+}
+
+async function getProjectFilters(uri: string): Promise<string[]> {
+  return parseProjectFilters(await getProjectConfig(uri));
+}
+
+async function getProjectFilterDocs(uri: string) {
+  return parseProjectFilterDocs(await getProjectConfig(uri));
 }
 
 const completionKinds = {
@@ -164,10 +174,15 @@ export function startServer(connection: Connection) {
     },
   );
 
-  connection.onHover(({ textDocument, position }) => {
+  connection.onHover(async ({ textDocument, position }) => {
     const document = documents.get(textDocument.uri);
     const hover =
-      document && getHover(document.getText(), document.offsetAt(position));
+      document &&
+      getHover(
+        document.getText(),
+        document.offsetAt(position),
+        await getProjectFilterDocs(document.uri),
+      );
 
     if (!hover) {
       return null;

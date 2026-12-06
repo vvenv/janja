@@ -4,6 +4,7 @@ import {
   getDefinition,
   getDiagnostics,
   getHover,
+  parseProjectFilterDocs,
   parseProjectFilters,
   PROJECT_CONFIG,
 } from 'janja-language-server/service';
@@ -46,11 +47,11 @@ async function findThemeRoot(start: vscode.Uri): Promise<vscode.Uri | null> {
   }
 }
 
-async function getProjectFilters(uri: vscode.Uri): Promise<string[]> {
+async function getProjectConfig(uri: vscode.Uri): Promise<string> {
   const root = await findThemeRoot(uri);
 
   if (!root) {
-    return [];
+    return '';
   }
 
   try {
@@ -58,10 +59,18 @@ async function getProjectFilters(uri: vscode.Uri): Promise<string[]> {
       vscode.Uri.joinPath(root, ROOT_MARKER),
     );
 
-    return parseProjectFilters(new TextDecoder().decode(json));
+    return new TextDecoder().decode(json);
   } catch {
-    return [];
+    return '';
   }
+}
+
+async function getProjectFilters(uri: vscode.Uri): Promise<string[]> {
+  return parseProjectFilters(await getProjectConfig(uri));
+}
+
+async function getProjectFilterDocs(uri: vscode.Uri) {
+  return parseProjectFilterDocs(await getProjectConfig(uri));
 }
 
 export function activate(context: vscode.ExtensionContext) {
@@ -160,8 +169,12 @@ export function activate(context: vscode.ExtensionContext) {
       '{',
     ),
     vscode.languages.registerHoverProvider('janja', {
-      provideHover(document, position) {
-        const hover = getHover(document.getText(), document.offsetAt(position));
+      async provideHover(document, position) {
+        const hover = getHover(
+          document.getText(),
+          document.offsetAt(position),
+          await getProjectFilterDocs(document.uri),
+        );
 
         return (
           hover &&

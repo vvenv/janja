@@ -1,11 +1,14 @@
 /* eslint-disable no-template-curly-in-string */
+import { filters as builtinFilters } from 'janja';
 import { expect, it } from 'vitest';
+import { filterDocs } from './filter-docs.js';
 import {
   formatDocument,
   getCompletions,
   getDefinition,
   getDiagnostics,
   getHover,
+  parseProjectFilterDocs,
   parseProjectFilters,
 } from './service.js';
 
@@ -154,16 +157,49 @@ it('returns the include path and span for cmd+click', () => {
   expect(getDefinition('{{= "hello" }}', 5)).toBeNull();
 });
 
+it('shows project filter signatures supplied by janja.json', () => {
+  const docs = parseProjectFilterDocs(
+    JSON.stringify({
+      filter_docs: {
+        image_width: {
+          signature: '(source: unknown, width: number): unknown',
+          description: 'Creates a resized image URL.',
+        },
+      },
+    }),
+  );
+
+  const hover = getHover('{{= image | image_width(360) }}', 20, docs);
+
+  expect(hover?.contents).toContain(
+    'image_width(source: unknown, width: number): unknown',
+  );
+  expect(hover?.contents).toContain('Creates a resized image URL.');
+});
+
 it('documents directives and built-in filters on hover', () => {
   const text = '{{ for x of list }}{{= x | upper | mine }}{{ endfor }} for';
 
   expect(getHover(text, 4)).toMatchObject({ start: 3, end: 6 });
   expect(getHover(text, 4)?.contents).toContain('{{ for item of items }}');
   expect(getHover(text, text.indexOf('upper') + 2)).toEqual({
-    contents: '`upper` — built-in filter',
+    contents:
+      '### `upper` — built-in filter\n\n```ts\nupper(value?: string): string\n```\n\nConverts a string to uppercase.\n\nThe piped value is passed as the first argument.',
     start: text.indexOf('upper'),
     end: text.indexOf('upper') + 5,
   });
+
+  const truncate = getHover('{{= title | truncate(32) }}', 18);
+
+  expect(truncate?.contents).toContain(
+    'truncate(value: string, maxLength: number, truncateStr?: string): string',
+  );
+  expect(truncate?.contents).toContain(
+    'Shortens a string to a maximum length.',
+  );
+  expect(
+    Object.keys(builtinFilters).filter((name) => !filterDocs[name]),
+  ).toEqual([]);
   // unknown filters, variables and plain text have nothing to show
   expect(getHover(text, text.indexOf('mine') + 1)).toBeNull();
   expect(getHover(text, text.indexOf('list') + 1)).toBeNull();

@@ -6,8 +6,14 @@ import {
   validateTemplate,
   validationFilters,
 } from 'janja';
+import { filterDocs } from './filter-docs.js';
 
-export { parseProjectFilters, PROJECT_CONFIG } from 'janja';
+export {
+  parseProjectFilterDocs,
+  parseProjectFilters,
+  PROJECT_CONFIG,
+  type ProjectFilterDoc,
+} from 'janja';
 
 /**
  * Editor features as plain functions over text, independent of any editor
@@ -271,7 +277,13 @@ const directiveDocs: Record<string, string> = {
 /**
  * Documentation for the directive or built-in filter at `offset`.
  */
-export function getHover(text: string, offset: number): Hover | null {
+export function getHover(
+  text: string,
+  offset: number,
+  projectFilterDocs: Readonly<
+    Record<string, { signature: string; description: string }>
+  > = {},
+): Hover | null {
   const open = text.lastIndexOf('{{', offset);
 
   if (open === -1 || text.lastIndexOf('}}', offset - 1) > open) {
@@ -298,8 +310,26 @@ export function getHover(text: string, offset: number): Hover | null {
   const before = text.slice(open + 2, start);
 
   if (/\|\s*$/.test(before)) {
-    return word in builtinFilters
-      ? { contents: `\`${word}\` — built-in filter`, start, end }
+    if (word in builtinFilters) {
+      const doc = filterDocs[word];
+
+      return {
+        contents: doc
+          ? `### \`${word}\` — built-in filter\n\n\`\`\`ts\n${word}${doc.signature}\n\`\`\`\n\n${doc.description}\n\nThe piped value is passed as the first argument.`
+          : `\`${word}\` — built-in filter`,
+        start,
+        end,
+      };
+    }
+
+    const doc = projectFilterDocs[word];
+
+    return doc
+      ? {
+          contents: `### \`${word}\` — project filter\n\n\`\`\`ts\n${word}${doc.signature}\n\`\`\`\n\n${doc.description}\n\nThe piped value is passed as the first argument.`,
+          start,
+          end,
+        }
       : null;
   }
 
