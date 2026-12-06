@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.11.0](https://github.com/vvenv/janja/compare/janja-v4.10.0...janja-v4.11.0) (2026-12-06)
+
+
+### Features
+
+* **project-config:** add project filter support and enhance diagnostics ([7c69bc1](https://github.com/vvenv/janja/commit/7c69bc1bcb9f95dfbd02a04bdb14e270cd9a2e97))
+
 ## [4.10.0](https://github.com/vvenv/janja/compare/janja-v4.9.0...janja-v4.10.0) (2026-12-04)
 
 

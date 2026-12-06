@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.13](https://github.com/vvenv/janja/compare/janja-language-server-v0.1.12...janja-language-server-v0.1.13) (2026-12-06)
+
+
+### Features
+
+* **project-config:** add project filter support and enhance diagnostics ([7c69bc1](https://github.com/vvenv/janja/commit/7c69bc1bcb9f95dfbd02a04bdb14e270cd9a2e97))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * janja bumped to 4.11.0
+
 ## [0.1.12](https://github.com/vvenv/janja/compare/janja-language-server-v0.1.11...janja-language-server-v0.1.12) (2026-12-04)
 
 

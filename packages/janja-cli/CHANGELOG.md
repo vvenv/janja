@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.3.0](https://github.com/vvenv/janja/compare/janja-cli-v3.2.1...janja-cli-v3.3.0) (2026-12-06)
+
+
+### Features
+
+* **project-config:** add project filter support and enhance diagnostics ([7c69bc1](https://github.com/vvenv/janja/commit/7c69bc1bcb9f95dfbd02a04bdb14e270cd9a2e97))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * janja bumped to 4.11.0
+
 ## [3.2.1](https://github.com/vvenv/janja/compare/janja-cli-v3.2.0...janja-cli-v3.2.1) (2026-12-04)
 
 
