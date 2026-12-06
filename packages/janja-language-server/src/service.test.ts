@@ -6,6 +6,7 @@ import {
   getDefinition,
   getDiagnostics,
   getHover,
+  parseProjectFilters,
 } from './service.js';
 
 // `^` marks the cursor
@@ -42,6 +43,25 @@ it('reports errors and warnings with zero-based ranges', async () => {
       length: 4,
     },
   ]);
+});
+
+it('recognizes declared project filters but still flags typos', async () => {
+  const names = parseProjectFilters(
+    '{"filters":["image_srcset","image_srcset",42,"bad filter"]}',
+  );
+
+  expect(names).toEqual(['image_srcset']);
+  expect(
+    await getDiagnostics('{{= url | image_srcset | image_srcste }}', names),
+  ).toEqual([
+    expect.objectContaining({ message: 'Unknown filter "image_srcste"' }),
+  ]);
+  expect(getCompletions('{{= url | ', 10, names)).toContainEqual({
+    kind: 'filter',
+    label: 'image_srcset',
+    detail: 'project filter',
+  });
+  expect(parseProjectFilters('{')).toEqual([]);
 });
 
 it('never fails on unfinished input', async () => {

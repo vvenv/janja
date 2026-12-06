@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from 'fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'fs/promises';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
@@ -32,6 +32,26 @@ it('reports errors and warnings per file', async () => {
     expect.objectContaining({ message: 'Unknown filter "nope"' }),
   ]);
   expect(results[1]).toMatchObject({ errors: [], warnings: [] });
+});
+
+it('checks host filters declared in the nearest janja.json', async () => {
+  await writeFile(join(dir, 'janja.json'), '{"filters":["outer"]}');
+
+  const theme = join(dir, 'theme');
+
+  await mkdir(theme);
+  await writeFile(join(theme, 'janja.json'), '{"filters":["image_srcset"]}');
+
+  const file = join(theme, 'card.janja');
+
+  await writeFile(file, '{{= url | image_srcset("card") | outer }}');
+
+  const [result] = await checkTemplates(file);
+
+  expect(result.errors).toEqual([]);
+  expect(result.warnings).toEqual([
+    expect.objectContaining({ message: 'Unknown filter "outer"' }),
+  ]);
 });
 
 it('checks a single file', async () => {

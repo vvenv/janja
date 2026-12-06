@@ -1,8 +1,38 @@
 import { readFile, stat } from 'fs/promises';
-import { dirname } from 'path';
+import { dirname, join, resolve } from 'path';
 import { Command } from 'commander';
-import { validateTemplate, type ValidationError } from 'janja';
+import {
+  parseProjectFilters,
+  PROJECT_CONFIG,
+  validateTemplate,
+  type ValidationError,
+  validationFilters,
+} from 'janja';
 import { createLoader, findTemplates } from './compile.js';
+
+async function readProjectFilters(file: string) {
+  let dir = dirname(resolve(file));
+
+  while (true) {
+    try {
+      return validationFilters(
+        parseProjectFilters(await readFile(join(dir, PROJECT_CONFIG), 'utf8')),
+      );
+    } catch (error) {
+      if ((error as { code?: string }).code !== 'ENOENT') {
+        throw error;
+      }
+    }
+
+    const parent = dirname(dir);
+
+    if (parent === dir) {
+      return {};
+    }
+
+    dir = parent;
+  }
+}
 
 export interface CheckResult {
   file: string;
@@ -62,7 +92,7 @@ export async function checkTemplates(
     files.map(async (file) => {
       const { errors, warnings } = await validateTemplate(
         await readFile(file, 'utf-8'),
-        { loader },
+        { loader, filters: await readProjectFilters(file) },
       );
 
       return { file, errors, warnings };

@@ -4,6 +4,8 @@ import {
   getDefinition,
   getDiagnostics,
   getHover,
+  parseProjectFilters,
+  PROJECT_CONFIG,
 } from 'janja-language-server/service';
 import * as vscode from 'vscode';
 
@@ -14,7 +16,7 @@ const kinds = {
 };
 
 /** The marker file that designates the root of a Janja theme. */
-const ROOT_MARKER = 'janja.json';
+const ROOT_MARKER = PROJECT_CONFIG;
 
 /**
  * Walk up from `start` (a file URI) until a directory containing
@@ -44,6 +46,24 @@ async function findThemeRoot(start: vscode.Uri): Promise<vscode.Uri | null> {
   }
 }
 
+async function getProjectFilters(uri: vscode.Uri): Promise<string[]> {
+  const root = await findThemeRoot(uri);
+
+  if (!root) {
+    return [];
+  }
+
+  try {
+    const json = await vscode.workspace.fs.readFile(
+      vscode.Uri.joinPath(root, ROOT_MARKER),
+    );
+
+    return parseProjectFilters(new TextDecoder().decode(json));
+  } catch {
+    return [];
+  }
+}
+
 export function activate(context: vscode.ExtensionContext) {
   const diagnostics = vscode.languages.createDiagnosticCollection('janja');
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -54,7 +74,10 @@ export function activate(context: vscode.ExtensionContext) {
     }
 
     const { version } = document;
-    const found = await getDiagnostics(document.getText());
+    const found = await getDiagnostics(
+      document.getText(),
+      await getProjectFilters(document.uri),
+    );
 
     // The document may have changed while it was being checked
     if (document.version !== version) {
@@ -90,10 +113,19 @@ export function activate(context: vscode.ExtensionContext) {
     );
   };
 
-  vscode.workspace.textDocuments.forEach((document) => void check(document));
+  const recheck = () =>
+    vscode.workspace.textDocuments.forEach((document) => void check(document));
+  const configWatcher =
+    vscode.workspace.createFileSystemWatcher('**/janja.json');
+
+  recheck();
 
   context.subscriptions.push(
     diagnostics,
+    configWatcher,
+    configWatcher.onDidCreate(recheck),
+    configWatcher.onDidChange(recheck),
+    configWatcher.onDidDelete(recheck),
     vscode.workspace.onDidOpenTextDocument((document) => void check(document)),
     vscode.workspace.onDidChangeTextDocument(({ document }) =>
       schedule(document),
@@ -105,10 +137,11 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.languages.registerCompletionItemProvider(
       'janja',
       {
-        provideCompletionItems(document, position) {
+        async provideCompletionItems(document, position) {
           return getCompletions(
             document.getText(),
             document.offsetAt(position),
+            await getProjectFilters(document.uri),
           ).map(({ label, kind, detail, snippet }) => {
             const item = new vscode.CompletionItem(label, kinds[kind]);
 

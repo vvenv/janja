@@ -24,6 +24,7 @@ export * from './compose';
 export * from './whitespace';
 export * from './mixins';
 export * from './validator';
+export * from './project-config';
 export * from './analyze';
 export * from './format';
 export * from './file-loader';

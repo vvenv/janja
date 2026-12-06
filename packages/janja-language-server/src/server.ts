@@ -1,6 +1,7 @@
-import { access } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { dirname, extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseProjectFilters, PROJECT_CONFIG } from 'janja';
 import {
   type CompletionItem,
   CompletionItemKind,
@@ -24,7 +25,7 @@ import {
 export * from './service.js';
 
 /** The marker file that designates the root of a Janja theme. */
-export const ROOT_MARKER = 'janja.json';
+export const ROOT_MARKER = PROJECT_CONFIG;
 
 /**
  * Walk up from `fileUri` (a `file://` URI) until a directory containing
@@ -60,6 +61,22 @@ export async function findThemeRoot(fileUri: string): Promise<string | null> {
   }
 }
 
+async function getProjectFilters(uri: string): Promise<string[]> {
+  const root = await findThemeRoot(uri);
+
+  if (!root) {
+    return [];
+  }
+
+  try {
+    return parseProjectFilters(
+      await readFile(new URL(ROOT_MARKER, root), 'utf8'),
+    );
+  } catch {
+    return [];
+  }
+}
+
 const completionKinds = {
   directive: CompletionItemKind.Keyword,
   keyword: CompletionItemKind.Operator,
@@ -86,7 +103,10 @@ export function startServer(connection: Connection) {
 
   const validate = async (document: TextDocument) => {
     const { version } = document;
-    const found = await getDiagnostics(document.getText());
+    const found = await getDiagnostics(
+      document.getText(),
+      await getProjectFilters(document.uri),
+    );
 
     // The document may have changed, or been closed, while it was checked
     if (documents.get(document.uri)?.version !== version) {
@@ -121,24 +141,28 @@ export function startServer(connection: Connection) {
     void connection.sendDiagnostics({ uri: document.uri, diagnostics: [] });
   });
 
-  connection.onCompletion(({ textDocument, position }): CompletionItem[] => {
-    const document = documents.get(textDocument.uri);
+  connection.onCompletion(
+    async ({ textDocument, position }): Promise<CompletionItem[]> => {
+      const document = documents.get(textDocument.uri);
 
-    if (!document) {
-      return [];
-    }
+      if (!document) {
+        return [];
+      }
 
-    return getCompletions(document.getText(), document.offsetAt(position)).map(
-      ({ label, kind, detail, snippet }) => ({
+      return getCompletions(
+        document.getText(),
+        document.offsetAt(position),
+        await getProjectFilters(document.uri),
+      ).map(({ label, kind, detail, snippet }) => ({
         label,
         kind: completionKinds[kind],
         detail,
         ...(snippet
           ? { insertText: snippet, insertTextFormat: InsertTextFormat.Snippet }
           : {}),
-      }),
-    );
-  });
+      }));
+    },
+  );
 
   connection.onHover(({ textDocument, position }) => {
     const document = documents.get(textDocument.uri);

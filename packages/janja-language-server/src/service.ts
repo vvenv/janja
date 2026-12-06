@@ -4,7 +4,10 @@ import {
   filters as builtinFilters,
   formatTemplate,
   validateTemplate,
+  validationFilters,
 } from 'janja';
+
+export { parseProjectFilters, PROJECT_CONFIG } from 'janja';
 
 /**
  * Editor features as plain functions over text, independent of any editor
@@ -83,8 +86,13 @@ const filters: Completion[] = Object.keys(builtinFilters)
   .sort()
   .map((label) => ({ label, kind: 'filter', detail: 'built-in filter' }));
 
-export async function getDiagnostics(text: string): Promise<Diagnostic[]> {
-  const { errors, warnings } = await validateTemplate(text);
+export async function getDiagnostics(
+  text: string,
+  projectFilters: readonly string[] = [],
+): Promise<Diagnostic[]> {
+  const { errors, warnings } = await validateTemplate(text, {
+    filters: validationFilters(projectFilters),
+  });
   const lines = text.split('\n');
 
   return [...errors, ...warnings].map(({ type, message, line, column }) => {
@@ -109,7 +117,11 @@ export async function getDiagnostics(text: string): Promise<Diagnostic[]> {
  * at the start of a `{{ }}` tag, expression keywords elsewhere inside a tag,
  * and nothing in plain text or comments.
  */
-export function getCompletions(text: string, offset: number): Completion[] {
+export function getCompletions(
+  text: string,
+  offset: number,
+  projectFilters: readonly string[] = [],
+): Completion[] {
   const before = text.slice(0, offset);
   const open = before.lastIndexOf('{{');
 
@@ -124,7 +136,16 @@ export function getCompletions(text: string, offset: number): Completion[] {
   }
 
   if (/\|\s*[\w$]*$/.test(inside)) {
-    return filters;
+    return [
+      ...filters,
+      ...projectFilters
+        .filter((name) => !Object.hasOwn(builtinFilters, name))
+        .map((label): Completion => ({
+          label,
+          kind: 'filter',
+          detail: 'project filter',
+        })),
+    ];
   }
 
   if (!inside.startsWith('=') && /^-?\s*[A-Za-z_]*$/.test(inside)) {
