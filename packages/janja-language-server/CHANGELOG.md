@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.14](https://github.com/vvenv/janja/compare/janja-language-server-v0.1.13...janja-language-server-v0.1.14) (2026-12-06)
+
+
+### Features
+
+* **filter-docs:** implement project filter documentation and enhance hover support ([4c43132](https://github.com/vvenv/janja/commit/4c431329a47461ce5427c0cde4d7bda7d24e566c))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * janja bumped to 4.12.0
+
 ## [0.1.13](https://github.com/vvenv/janja/compare/janja-language-server-v0.1.12...janja-language-server-v0.1.13) (2026-12-06)
 
 

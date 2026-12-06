@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.14](https://github.com/vvenv/janja/compare/vscode-janja-v0.1.13...vscode-janja-v0.1.14) (2026-12-06)
+
+
+### Features
+
+* **filter-docs:** implement project filter documentation and enhance hover support ([4c43132](https://github.com/vvenv/janja/commit/4c431329a47461ce5427c0cde4d7bda7d24e566c))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * janja-language-server bumped to 0.1.14
+
 ## [0.1.13](https://github.com/vvenv/janja/compare/vscode-janja-v0.1.12...vscode-janja-v0.1.13) (2026-12-06)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.12.0](https://github.com/vvenv/janja/compare/janja-v4.11.0...janja-v4.12.0) (2026-12-06)
+
+
+### Features
+
+* **filter-docs:** implement project filter documentation and enhance hover support ([4c43132](https://github.com/vvenv/janja/commit/4c431329a47461ce5427c0cde4d7bda7d24e566c))
+
 ## [4.11.0](https://github.com/vvenv/janja/compare/janja-v4.10.0...janja-v4.11.0) (2026-12-06)
 
 
