@@ -43,7 +43,7 @@
   },
   "devDependencies": {
     "@types/koa": "^3.0.3",
-    "@types/node": "^26.6.5",
+    "@types/node": "^26.6.11",
     "janja": "workspace:*",
     "koa": "^3.2.1",
     "typescript": "^6.0.3",
