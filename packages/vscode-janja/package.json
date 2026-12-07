@@ -89,6 +89,6 @@
     "typescript": "^6.0.3",
     "vitest": "^5.0.5",
     "vscode-oniguruma": "^2.0.1",
-    "vscode-textmate": "^9.3.2"
+    "vscode-textmate": "^9.4.0"
   }
 }
