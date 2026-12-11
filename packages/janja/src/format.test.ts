@@ -380,6 +380,37 @@ if (shareButton) {
   expect(formatTemplate(expected)).toBe(expected);
 });
 
+it('indents multiline JS call arguments and array literals', () => {
+  const mangled = `<script>
+const overflow = navEntries.slice(visible).some(({ overflow }) =>
+overflow.some((node) => node.matches(".is-active")),
+);
+moreSummary.classList.toggle(
+"is-active",
+sizes = [
+1,
+2,
+],
+);
+</script>`;
+
+  const expected = `<script>
+  const overflow = navEntries.slice(visible).some(({ overflow }) =>
+    overflow.some((node) => node.matches(".is-active")),
+  );
+  moreSummary.classList.toggle(
+    "is-active",
+    sizes = [
+      1,
+      2,
+    ],
+  );
+</script>`;
+
+  expect(formatTemplate(mangled)).toBe(expected);
+  expect(formatTemplate(expected)).toBe(expected);
+});
+
 it('does not break apart tags inside HTML attributes', () => {
   const template = `<section class="x{{ if on }} is-on{{ endif }}">
   <p>hi</p>

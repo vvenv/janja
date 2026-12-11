@@ -1,6 +1,10 @@
 /**
- * Brace-depth reindent for `<script>` bodies. Only leading whitespace changes;
- * braces inside strings, comments, template literals, and Janja tags are ignored.
+ * Bracket-depth reindent for `<script>` bodies. Only leading whitespace changes;
+ * brackets inside strings, comments, and Janja tags are ignored.
+ *
+ * A line that leaves brackets open adds one indent level, however many
+ * `(`, `[` or `{` it opens. The level is released when the first of those
+ * brackets closes, so `f(a, () => {` nests its body once, and `});` closes it.
  */
 export function indentJs(source: string, tabWidth: number) {
   const pad = ' '.repeat(Math.max(0, tabWidth));
@@ -9,41 +13,74 @@ export function indentJs(source: string, tabWidth: number) {
 
   let depth = 0;
 
+  /** Brackets still open; `owner` marks the one that carries the indent level. */
+  const open: { owner: boolean; line: number }[] = [];
+
   const out: string[] = [];
 
-  for (const line of lines) {
+  lines.forEach((line, lineNo) => {
     const content = line.trim();
 
     if (content.length === 0) {
       out.push('');
 
-      continue;
+      return;
     }
 
-    const { opens, closes } = countJsBraces(content);
-    const leadingClosers = countLeadingClosingBraces(content);
-    const lineDepth = Math.max(0, depth - leadingClosers);
+    const brackets = scanJsBrackets(content);
+    const leadingClosers = countLeadingClosers(brackets);
 
-    out.push(pad.repeat(lineDepth) + content);
-    depth = Math.max(0, depth + opens - closes);
-  }
+    let lineDepth = leadingClosers === 0 ? depth : -1;
+
+    brackets.forEach((bracket, index) => {
+      if (OPENERS.has(bracket)) {
+        const owner = !open.some(
+          (entry) => entry.line === lineNo && entry.owner,
+        );
+
+        open.push({ owner, line: lineNo });
+
+        if (owner) {
+          depth += 1;
+        }
+      } else if (open.length > 0) {
+        const entry = open.pop()!;
+
+        if (entry.owner) {
+          depth -= 1;
+        }
+      }
+
+      // Leading closers dedent this line itself
+      if (index + 1 === leadingClosers) {
+        lineDepth = depth;
+      }
+    });
+
+    out.push(pad.repeat(Math.max(0, lineDepth)) + content);
+  });
 
   return out.join(eol);
 }
 
-function countLeadingClosingBraces(line: string) {
+const CLOSERS = new Set([')', ']', '}']);
+const OPENERS = new Set(['(', '[', '{']);
+
+/** Number of closing brackets at the very start of a line. */
+function countLeadingClosers(brackets: string[]) {
   let count = 0;
 
-  while (line[count] === '}') {
+  while (count < brackets.length && CLOSERS.has(brackets[count]!)) {
     count += 1;
   }
 
   return count;
 }
 
-function countJsBraces(line: string): { opens: number; closes: number } {
-  let opens = 0;
-  let closes = 0;
+/** The `()`, `[]` and `{}` characters of a line, in order, outside strings and comments. */
+function scanJsBrackets(line: string): string[] {
+  const brackets: string[] = [];
+
   let quote: '"' | "'" | '`' | null = null;
   let i = 0;
 
@@ -91,16 +128,14 @@ function countJsBraces(line: string): { opens: number; closes: number } {
       break;
     }
 
-    if (c === '{') {
-      opens += 1;
-    } else if (c === '}') {
-      closes += 1;
+    if (OPENERS.has(c) || CLOSERS.has(c)) {
+      brackets.push(c);
     }
 
     i += 1;
   }
 
-  return { opens, closes };
+  return brackets;
 }
 
 /** Skip a Janja tag starting at `i` (`{{`, `{{=`, `{{#` …). */
