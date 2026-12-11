@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.15](https://github.com/vvenv/janja/compare/janja-fastify-v0.1.14...janja-fastify-v0.1.15) (2026-12-11)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * janja bumped to 4.13.0
+  * peerDependencies
+    * janja bumped to 4.13.0
+
 ## [0.1.14](https://github.com/vvenv/janja/compare/janja-fastify-v0.1.13...janja-fastify-v0.1.14) (2026-12-06)
 
 

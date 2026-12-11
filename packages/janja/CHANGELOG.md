@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.13.0](https://github.com/vvenv/janja/compare/janja-v4.12.0...janja-v4.13.0) (2026-12-11)
+
+
+### Features
+
+* **format:** enhance JS indentation logic and add tests for multiline arguments ([389b6f5](https://github.com/vvenv/janja/commit/389b6f5e1a5b7e585ae98badc21981896146182c))
+
 ## [4.12.0](https://github.com/vvenv/janja/compare/janja-v4.11.0...janja-v4.12.0) (2026-12-06)
 
 
