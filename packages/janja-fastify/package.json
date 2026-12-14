@@ -46,7 +46,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "fastify": "^5.12.7",
+    "fastify": "^5.12.8",
     "janja": "workspace:*",
     "typescript": "^6.0.3",
     "vitest": "^5.0.5"
