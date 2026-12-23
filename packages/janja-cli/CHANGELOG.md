@@ -1,5 +1,20 @@
 # Changelog
 
+## [3.4.0](https://github.com/vvenv/janja/compare/janja-cli-v3.3.2...janja-cli-v3.4.0) (2026-12-23)
+
+
+### Features
+
+* integrate janja-language-server into CLI and server for type checking, hover, and completions ([0e18240](https://github.com/vvenv/janja/commit/0e182401f00a53c9388e92e4614e39373e85c178))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * janja bumped to 4.14.0
+    * janja-language-server bumped to 0.1.16
+
 ## [3.3.2](https://github.com/vvenv/janja/compare/janja-cli-v3.3.1...janja-cli-v3.3.2) (2026-12-11)
 
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.0.13](https://github.com/vvenv/janja/compare/eslint-plugin-janja-v2.0.12...eslint-plugin-janja-v2.0.13) (2026-12-23)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * janja bumped to 4.14.0
+
 ## [2.0.12](https://github.com/vvenv/janja/compare/eslint-plugin-janja-v2.0.11...eslint-plugin-janja-v2.0.12) (2026-12-11)
 
 
