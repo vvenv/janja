@@ -14,6 +14,7 @@ export {
   PROJECT_CONFIG,
   type ProjectFilterDoc,
 } from 'janja';
+export * from './template-service.js';
 
 /**
  * Editor features as plain functions over text, independent of any editor

@@ -1,7 +1,7 @@
 {
   "name": "vscode-janja",
   "displayName": "Janja",
-  "description": "Syntax highlighting, diagnostics, completions, hover and formatting for Janja templates",
+  "description": "Syntax highlighting, data types, diagnostics, completions, hover and formatting for Janja templates",
   "version": "0.1.15",
   "private": true,
   "publisher": "vvenv",

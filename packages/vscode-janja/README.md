@@ -12,6 +12,11 @@ files).
 - **Completions** for directives (with snippets for block directives), built-in
   filters after `|`, and expression keywords
 - **Hover** documentation for directives and built-in filters
+- **Data types**, when the project declares them in `janja.json`: hover,
+  completions, Go to Definition and errors for the data templates read, across
+  includes
+- **Translation keys**: Ctrl/Cmd+click on `"general.menu" | t` opens the entry of
+  the default language, hover shows all languages
 - **Formatting** (Format Document): normalises spacing inside tags and reindents
   HTML plus block directives (`if` / `for` / …); whitespace-sensitive elements
   (`pre`, `script`, …) and attribute values stay intact
@@ -36,6 +41,12 @@ If your application registers custom filters, declare their names in the nearest
 The editor and `janja check` use these names without loading application code.
 You still need to register the implementations with your runtime renderer.
 Unknown names and typos outside the list are still reported.
+
+## Data types and translations
+
+See [Data types](../janja-language-server/README.md#data-types) for the `types`,
+`contexts`, `filter_types` and `locales` settings of `janja.json`. TypeScript is
+loaded from the project, or else the one that comes with the editor is used.
 
 ## Development
 

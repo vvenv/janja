@@ -18,6 +18,8 @@ janja watch ./templates ./compiled --recursive
 ```bash
 # validate templates in CI
 janja check ./templates --recursive
+# also checks data, includes and translation keys when janja.json declares them,
+# see https://github.com/vvenv/janja/tree/main/packages/janja-language-server#data-types
 
 # normalise Janja tags and reindent HTML (--check to only report)
 janja format ./templates --recursive

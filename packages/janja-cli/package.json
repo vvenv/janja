@@ -30,7 +30,8 @@
   "dependencies": {
     "chokidar": "^6.0.0",
     "commander": "^15.0.0",
-    "janja": "workspace:*"
+    "janja": "workspace:*",
+    "janja-language-server": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

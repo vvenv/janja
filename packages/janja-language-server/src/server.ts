@@ -24,6 +24,7 @@ import {
   getDefinition,
   getDiagnostics,
   getHover,
+  TemplateService,
 } from './service.js';
 
 export * from './service.js';
@@ -91,7 +92,20 @@ const completionKinds = {
   directive: CompletionItemKind.Keyword,
   keyword: CompletionItemKind.Operator,
   filter: CompletionItemKind.Function,
+  variable: CompletionItemKind.Variable,
+  property: CompletionItemKind.Field,
+  value: CompletionItemKind.Value,
+  file: CompletionItemKind.File,
 };
+
+function filePath(uri: string): string | null {
+  try {
+    return fileURLToPath(uri);
+  } catch {
+    // Not on disk
+    return null;
+  }
+}
 
 /**
  * Serve the Language Server Protocol on a connection: diagnostics as
@@ -99,11 +113,19 @@ const completionKinds = {
  */
 export function startServer(connection: Connection) {
   const documents = new TextDocuments(TextDocument);
+  const templates = new TemplateService({
+    readOpenFile: (file) =>
+      documents.get(pathToFileURL(file).toString())?.getText(),
+  });
 
   connection.onInitialize(() => ({
     capabilities: {
-      textDocumentSync: TextDocumentSyncKind.Incremental,
-      completionProvider: { triggerCharacters: ['|', ' ', '{'] },
+      textDocumentSync: {
+        openClose: true,
+        change: TextDocumentSyncKind.Incremental,
+        save: true,
+      },
+      completionProvider: { triggerCharacters: ['|', ' ', '{', '.', '"', "'"] },
       hoverProvider: true,
       documentFormattingProvider: true,
       definitionProvider: true,
@@ -138,6 +160,25 @@ export function startServer(connection: Connection) {
       }),
     );
 
+    const file = filePath(document.uri);
+
+    // Around a syntax error the template may be read differently than meant
+    if (file && !found.some(({ severity }) => severity === 'error')) {
+      diagnostics.push(
+        ...templates
+          .getDiagnostics(file, document.getText())
+          .map(({ message, start, end }) => ({
+            severity: DiagnosticSeverity.Error,
+            range: {
+              start: document.positionAt(start),
+              end: document.positionAt(end),
+            },
+            message,
+            source: 'janja',
+          })),
+      );
+    }
+
     await connection.sendDiagnostics({
       uri: document.uri,
       version,
@@ -147,7 +188,19 @@ export function startServer(connection: Connection) {
 
   documents.onDidChangeContent(({ document }) => void validate(document));
 
+  // Other templates may include, or be included by, the saved one
+  documents.onDidSave(() => {
+    templates.refresh();
+    documents.all().forEach((document) => void validate(document));
+  });
+
   documents.onDidClose(({ document }) => {
+    const file = filePath(document.uri);
+
+    if (file) {
+      templates.close(file);
+    }
+
     void connection.sendDiagnostics({ uri: document.uri, diagnostics: [] });
   });
 
@@ -159,11 +212,50 @@ export function startServer(connection: Connection) {
         return [];
       }
 
-      return getCompletions(
+      const file = filePath(document.uri);
+      const data = file
+        ? templates.getCompletions(
+            file,
+            document.getText(),
+            document.offsetAt(position),
+          )
+        : [];
+
+      if (data[0]?.range) {
+        return data.map(({ label, kind, detail, range }) => ({
+          label,
+          kind: completionKinds[kind],
+          detail,
+          textEdit: {
+            newText: label,
+            range: {
+              start: document.positionAt(range![0]),
+              end: document.positionAt(range![1]),
+            },
+          },
+        }));
+      }
+
+      const items = data.map(
+        ({ label, kind, detail, documentation }): CompletionItem => ({
+          label,
+          kind: completionKinds[kind],
+          detail,
+          ...(documentation
+            ? {
+                documentation: {
+                  kind: MarkupKind.Markdown,
+                  value: documentation,
+                },
+              }
+            : {}),
+        }),
+      );
+      const language = getCompletions(
         document.getText(),
         document.offsetAt(position),
         await getProjectFilters(document.uri),
-      ).map(({ label, kind, detail, snippet }) => ({
+      ).map(({ label, kind, detail, snippet }): CompletionItem => ({
         label,
         kind: completionKinds[kind],
         detail,
@@ -171,18 +263,27 @@ export function startServer(connection: Connection) {
           ? { insertText: snippet, insertTextFormat: InsertTextFormat.Snippet }
           : {}),
       }));
+
+      return [...items, ...language];
     },
   );
 
   connection.onHover(async ({ textDocument, position }) => {
     const document = documents.get(textDocument.uri);
+    const file = document && filePath(document.uri);
     const hover =
       document &&
-      getHover(
-        document.getText(),
-        document.offsetAt(position),
-        await getProjectFilterDocs(document.uri),
-      );
+      ((file &&
+        templates.getHover(
+          file,
+          document.getText(),
+          document.offsetAt(position),
+        )) ||
+        getHover(
+          document.getText(),
+          document.offsetAt(position),
+          await getProjectFilterDocs(document.uri),
+        ));
 
     if (!hover) {
       return null;
@@ -221,6 +322,24 @@ export function startServer(connection: Connection) {
 
     if (!document) {
       return null;
+    }
+
+    const file = filePath(document.uri);
+    const found =
+      file &&
+      templates.getDefinition(
+        file,
+        document.getText(),
+        document.offsetAt(position),
+      );
+
+    if (found) {
+      const locations = found.targets.map((target) => ({
+        uri: pathToFileURL(target.file).toString(),
+        range: { start: target.start, end: target.end },
+      }));
+
+      return locations.length === 1 ? locations[0] : locations;
     }
 
     const def = getDefinition(document.getText(), document.offsetAt(position));

@@ -8,6 +8,7 @@ import {
   type ValidationError,
   validationFilters,
 } from 'janja';
+import { TemplateService } from 'janja-language-server/service';
 import { createLoader, findTemplates } from './compile.js';
 
 async function readProjectFilters(file: string) {
@@ -41,7 +42,9 @@ export interface CheckResult {
 }
 
 export const checkCommand = new Command('check')
-  .description('Validate templates without compiling them')
+  .description(
+    'Validate templates, and their data when janja.json declares its types',
+  )
   .argument('<input>', 'Template file or directory')
   .option('-r, --recursive', 'Also check templates in subdirectories')
   .option('--strict', 'Treat warnings, such as unknown filters, as errors')
@@ -87,13 +90,38 @@ export async function checkTemplates(
   const isDirectory = (await stat(input)).isDirectory();
   const files = isDirectory ? await findTemplates(input, recursive) : [input];
   const loader = createLoader(isDirectory ? input : dirname(input));
+  const templates = new TemplateService();
+  const paths = files.map((file) => resolve(file));
+
+  templates.prepare(paths);
 
   return Promise.all(
-    files.map(async (file) => {
-      const { errors, warnings } = await validateTemplate(
-        await readFile(file, 'utf-8'),
-        { loader, filters: await readProjectFilters(file) },
-      );
+    files.map(async (file, i) => {
+      const text = await readFile(file, 'utf-8');
+      const { errors, warnings } = await validateTemplate(text, {
+        loader,
+        filters: await readProjectFilters(file),
+      });
+
+      // Around a syntax error the template may be read differently than meant
+      if (!errors.length) {
+        for (const { message, start } of templates.getDiagnostics(paths[i])) {
+          const before = text.slice(0, start);
+
+          errors.push({
+            type: 'error',
+            message,
+            line: before.split('\n').length,
+            column: start - before.lastIndexOf('\n'),
+          });
+        }
+      }
+
+      const unavailable = templates.typesUnavailable(paths[i]);
+
+      if (unavailable) {
+        warnings.push({ type: 'warning', message: unavailable });
+      }
 
       return { file, errors, warnings };
     }),

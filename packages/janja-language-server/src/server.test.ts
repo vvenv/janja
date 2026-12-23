@@ -96,7 +96,7 @@ it('announces its capabilities', async () => {
     }),
   ).toMatchObject({
     capabilities: {
-      completionProvider: { triggerCharacters: ['|', ' ', '{'] },
+      completionProvider: { triggerCharacters: ['|', ' ', '{', '.', '"', "'"] },
       hoverProvider: true,
       documentFormattingProvider: true,
       definitionProvider: true,

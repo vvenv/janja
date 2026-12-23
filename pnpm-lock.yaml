@@ -335,6 +335,9 @@ importers:
       janja:
         specifier: workspace:*
         version: link:../janja
+      janja-language-server:
+        specifier: workspace:*
+        version: link:../janja-language-server
     devDependencies:
       '@types/node':
         specifier: ^26.6.11

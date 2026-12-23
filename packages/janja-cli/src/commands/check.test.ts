@@ -1,6 +1,7 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'fs/promises';
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'fs/promises';
+import { createRequire } from 'module';
 import { tmpdir } from 'os';
-import { join } from 'path';
+import { dirname, join } from 'path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { checkTemplates } from './check.js';
 
@@ -60,4 +61,37 @@ it('checks a single file', async () => {
   const [result] = await checkTemplates(join(dir, 'one.html'));
 
   expect(result.errors[0].message).toBe('Unexpected "endfor"');
+});
+
+it('checks data against the types declared in janja.json', async () => {
+  await mkdir(join(dir, 'pages'));
+  await mkdir(join(dir, 'node_modules'));
+  await symlink(
+    dirname(createRequire(import.meta.url).resolve('typescript/package.json')),
+    join(dir, 'node_modules', 'typescript'),
+  );
+  await writeFile(
+    join(dir, 'types.ts'),
+    'export interface Page { title: string }',
+  );
+  await writeFile(
+    join(dir, 'janja.json'),
+    '{"types":"types.ts","contexts":{"pages/*":"Page"}}',
+  );
+  await writeFile(
+    join(dir, 'pages', 'home.janja'),
+    '{{= title }}\n{{= titel }}',
+  );
+
+  const [result] = await checkTemplates(join(dir, 'pages', 'home.janja'));
+
+  expect(result.warnings).toEqual([]);
+  expect(result.errors).toEqual([
+    {
+      type: 'error',
+      message: 'Unknown variable "titel". Did you mean "title"?',
+      line: 2,
+      column: 5,
+    },
+  ]);
 });

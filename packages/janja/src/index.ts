@@ -8,6 +8,7 @@ export * from './compile-error';
 export * from './compiler';
 export * from './options';
 export * from './parser';
+export * from './parse-template';
 export * from './render-error';
 export * from './renderer';
 export * from './safe';
