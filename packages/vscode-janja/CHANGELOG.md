@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.16](https://github.com/vvenv/janja/compare/vscode-janja-v0.1.15...vscode-janja-v0.1.16) (2026-12-23)
+
+
+### Features
+
+* integrate janja-language-server into CLI and server for type checking, hover, and completions ([0e18240](https://github.com/vvenv/janja/commit/0e182401f00a53c9388e92e4614e39373e85c178))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * janja-language-server bumped to 0.1.16
+
 ## [0.1.15](https://github.com/vvenv/janja/compare/vscode-janja-v0.1.14...vscode-janja-v0.1.15) (2026-12-11)
 
 
