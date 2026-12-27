@@ -26,15 +26,12 @@ impl zed::Extension for JanjaExtension {
             });
         }
 
-        // `dist/` is gitignored and may be absent from Zed's worktree snapshot,
-        // so use a tracked package manifest as the monorepo marker.
-        let package_manifest = "packages/janja-language-server/package.json";
-        if worktree.read_text_file(package_manifest).is_ok() {
+        // `dist/` is gitignored, so only use this checkout when the built CLI
+        // is present. Otherwise fall back to the published npm package.
+        let local_cli = "packages/janja-language-server/dist/cli.js";
+        if worktree.read_text_file(local_cli).is_ok() {
             let node = worktree.which("node").unwrap_or_else(|| "node".to_string());
-            let cli = format!(
-                "{}/packages/janja-language-server/dist/cli.js",
-                worktree.root_path()
-            );
+            let cli = format!("{}/{local_cli}", worktree.root_path());
             return Ok(zed::Command {
                 command: node,
                 args: vec![cli, "--stdio".to_string()],
