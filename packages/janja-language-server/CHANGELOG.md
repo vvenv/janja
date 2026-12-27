@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.17](https://github.com/vvenv/janja/compare/janja-language-server-v0.1.16...janja-language-server-v0.1.17) (2026-12-27)
+
+
+### Features
+
+* add zed extension for janja ([f095e41](https://github.com/vvenv/janja/commit/f095e417364a1e9dbd2df88843a67748bbb2eb5b))
+
 ## [0.1.16](https://github.com/vvenv/janja/compare/janja-language-server-v0.1.15...janja-language-server-v0.1.16) (2026-12-23)
 
 
