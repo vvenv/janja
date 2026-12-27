@@ -444,6 +444,12 @@ importers:
         specifier: ^5.0.5
         version: 5.0.5(@types/node@26.6.11)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(vite@8.4.3(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4))
 
+  packages/tree-sitter-janja:
+    devDependencies:
+      tree-sitter-cli:
+        specifier: 0.25.10
+        version: 0.25.10
+
   packages/vite-plugin-janja:
     devDependencies:
       '@types/node':
@@ -3540,6 +3546,11 @@ packages:
   totalist@3.0.1:
     resolution: {integrity: sha512-sf4i37nQ2LBx4m3wB74y+ubopq6W/dIzXg0FDGjsYnZHVa1Da8FH853wlL2gtUhg+xJXjfk3kUZS3BRoQeoQBQ==}
     engines: {node: '>=6'}
+
+  tree-sitter-cli@0.25.10:
+    resolution: {integrity: sha512-KoebQguKMCIghisEOdA372TIbrUl0kdnfZ9YQIBRAeOvNSKe85XbU4LuFW7hduRUwJj0rAG7pX5wo9sZhbBF1g==}
+    engines: {node: '>=12.0.0'}
+    hasBin: true
 
   trim-lines@3.0.1:
     resolution: {integrity: sha512-kRj8B+YHZCc9kQYdWfJB2/oUl9rA99qbowYYBtr4ui4mZyAQ2JpvVBd/6U2YloATfqBhBTSMhTpgBHtU0Mf3Rg==}
@@ -7005,6 +7016,8 @@ snapshots:
   toidentifier@1.0.1: {}
 
   totalist@3.0.1: {}
+
+  tree-sitter-cli@0.25.10: {}
 
   trim-lines@3.0.1: {}
 

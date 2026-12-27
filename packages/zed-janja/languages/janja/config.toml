@@ -1,7 +1,8 @@
 name = "Janja"
-grammar = "html"
+grammar = "janja_template"
 path_suffixes = ["janja"]
 autoclose_before = ">})"
+word_characters = ["$", "-"]
 block_comment = { start = "{{#", prefix = "", end = "#}}", tab_size = 0 }
 
 brackets = [

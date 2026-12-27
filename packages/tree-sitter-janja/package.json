@@ -1,0 +1,29 @@
+{
+  "name": "tree-sitter-janja-template",
+  "version": "0.1.0",
+  "description": "Tree-sitter grammar for Janja templates (embedded tag language).",
+  "license": "MIT",
+  "main": "bindings/node",
+  "types": "bindings/node",
+  "keywords": [
+    "parser",
+    "tree-sitter",
+    "janja",
+    "template"
+  ],
+  "scripts": {
+    "build": "tree-sitter generate",
+    "test": "tree-sitter test",
+    "parse": "tree-sitter parse"
+  },
+  "tree-sitter": [
+    {
+      "scope": "source.janja-template",
+      "file-types": [],
+      "injection-regex": "^janja[-_]template$"
+    }
+  ],
+  "devDependencies": {
+    "tree-sitter-cli": "0.25.10"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "janja_template",
+      "camelcase": "JanjaTemplate",
+      "title": "Janja Template",
+      "scope": "source.janja-template",
+      "path": ".",
+      "file-types": ["janja"],
+      "injection-regex": "^janja[-_]template$",
+      "highlights": "queries/highlights.scm",
+      "injections": "queries/injections.scm"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "Tree-sitter grammar for Janja templates (embedded tag language)."
+  }
+}

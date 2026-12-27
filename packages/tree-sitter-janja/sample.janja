@@ -1,0 +1,37 @@
+<p>{{=- user.name | truncate(10, "…") -}}</p>
+
+{{ if a eq 1 and not fn(b) }}{{# note #}}{{ endif }}
+
+{{= title | upper }}{{= user.name }}
+
+{{ if show and not hidden }}
+  {{= a if b else c }}
+{{ elif other }}
+{{ endif }}
+
+{{ for item of items | sort }}
+  {{= item.id }}
+  {{= loop.index }}
+  {{= outer }}
+{{ else }}
+  {{= empty }}
+{{ endfor }}
+
+{{ for (x, y=dy) of pairs }}{{= x }}{{= y }}{{ endfor }}
+
+{{= fn(arg, 1) | truncate(len, mode=m) }}
+
+{{ set (p, q) = source }}{{= p }}{{= q }}
+
+{{ capture cap }}body{{ endcapture }}
+
+{{ macro m(x, y=def) }}body{{ endmacro }}
+
+{{ call m(val) }}body{{ endcall }}
+
+{{ with ctx }}{{= prop | lower }}{{ endwith }}
+
+{{ block content }}{{= page }}{{ endblock }}
+
+{{ include "nav" }}
+{{=- name -}}

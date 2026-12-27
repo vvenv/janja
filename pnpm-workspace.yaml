@@ -3,4 +3,5 @@ packages:
   - 'website'
 allowBuilds:
   esbuild: true
+  tree-sitter-cli: true
   unrs-resolver: true
