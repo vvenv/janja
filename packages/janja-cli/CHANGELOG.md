@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.4.1](https://github.com/vvenv/janja/compare/janja-cli-v3.4.0...janja-cli-v3.4.1) (2026-12-27)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * janja-language-server bumped to 0.1.17
+
 ## [3.4.0](https://github.com/vvenv/janja/compare/janja-cli-v3.3.2...janja-cli-v3.4.0) (2026-12-23)
 
 
