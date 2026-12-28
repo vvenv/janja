@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.18](https://github.com/vvenv/janja/compare/janja-language-server-v0.1.17...janja-language-server-v0.1.18) (2026-12-28)
+
+
+### Features
+
+* **template-service:** add namespace support for imports ([6e66ed0](https://github.com/vvenv/janja/commit/6e66ed030179a1c22212ba890c6255f41ab86578))
+
 ## [0.1.17](https://github.com/vvenv/janja/compare/janja-language-server-v0.1.16...janja-language-server-v0.1.17) (2026-12-27)
 
 
