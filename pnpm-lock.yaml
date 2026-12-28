@@ -225,8 +225,8 @@ importers:
         version: link:../janja
     devDependencies:
       '@rollup/plugin-commonjs':
-        specifier: ^29.0.3
-        version: 29.0.3(rollup@5.1.0)
+        specifier: ^29.1.2
+        version: 29.1.2(rollup@5.1.0)
       '@rollup/plugin-node-resolve':
         specifier: ^16.1.0
         version: 16.1.0(rollup@5.1.0)
@@ -270,8 +270,8 @@ importers:
         specifier: ^0.3.31
         version: 0.3.31
       '@rollup/plugin-commonjs':
-        specifier: ^29.0.3
-        version: 29.0.3(rollup@5.1.0)
+        specifier: ^29.1.2
+        version: 29.1.2(rollup@5.1.0)
       '@rollup/plugin-node-resolve':
         specifier: ^16.1.0
         version: 16.1.0(rollup@5.1.0)
@@ -1129,11 +1129,11 @@ packages:
   '@rolldown/pluginutils@1.0.1':
     resolution: {integrity: sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw==}
 
-  '@rollup/plugin-commonjs@29.0.3':
-    resolution: {integrity: sha512-ZaOxZceP7SOUW7Lqw5IRVweSQYWaeIPnXIGLiB690EBA3FGJTO40EEr2L5yZplJWsgTCogILRSpcAe7+U0Otdg==}
+  '@rollup/plugin-commonjs@29.1.2':
+    resolution: {integrity: sha512-O2DAV5xoOIL2hufphHYOF0rvp08TE3EJ0sxSlBBU1Phmz1t6i6yMVkGEKrH3Yni/6Yu7T/qBkcmD0MWhVb2Kbg==}
     engines: {node: '>=16.0.0 || 14 >= 14.17'}
     peerDependencies:
-      rollup: ^2.68.0||^3.0.0||^4.0.0
+      rollup: ^2.68.0||^3.0.0||^4.0.0||^5.0.0
     peerDependenciesMeta:
       rollup:
         optional: true
@@ -4415,9 +4415,9 @@ snapshots:
 
   '@rolldown/pluginutils@1.0.1': {}
 
-  '@rollup/plugin-commonjs@29.0.3(rollup@5.1.0)':
+  '@rollup/plugin-commonjs@29.1.2(rollup@5.1.0)':
     dependencies:
-      '@rollup/pluginutils': 5.4.0(rollup@5.1.0)
+      '@rollup/pluginutils': 5.6.1(rollup@5.1.0)
       commondir: 1.0.1
       estree-walker: 2.0.2
       fdir: 6.5.0(picomatch@4.0.7)
@@ -6146,7 +6146,7 @@ snapshots:
 
   is-reference@1.2.1:
     dependencies:
-      '@types/estree': 1.0.9
+      '@types/estree': 1.0.10
 
   is-regex@1.2.1:
     dependencies:
