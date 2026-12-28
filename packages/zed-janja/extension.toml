@@ -15,7 +15,7 @@ version = "0.7.0"
 [grammars.janja_template]
 repository = "https://github.com/vvenv/janja"
 path = "packages/tree-sitter-janja"
-rev = "8a2230e618d9e7c38fbe9d36e5c2dbf9ed95fdf7"
+rev = "e1280013c545ba1a4816c91b477e0a0fcdc0e1e3"
 
 # Required by the combined HTML injection in languages/janja/injections.scm.
 [grammars.html]
