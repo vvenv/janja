@@ -7,6 +7,7 @@ Output tag with expression
 --------------------------------------------------------------------------------
 
 (document
+  (text)
   (output_tag
     (output_open)
     (identifier)
@@ -24,6 +25,7 @@ Directive with control words and call
 --------------------------------------------------------------------------------
 
 (document
+  (text)
   (directive_tag
     (directive_open)
     (directive_content
@@ -51,6 +53,7 @@ Comment
 --------------------------------------------------------------------------------
 
 (document
+  (text)
   (comment
     (comment_open)
     (comment_body)
@@ -66,8 +69,75 @@ Whitespace control on output
 --------------------------------------------------------------------------------
 
 (document
+  (text)
   (output_tag
     (output_open)
     (identifier)
     (close))
+  (text))
+
+================================================================================
+Style raw text with interpolation
+================================================================================
+
+<style>
+  :root { --c: {{= color }}; }
+</style>
+
+--------------------------------------------------------------------------------
+
+(document
+  (text)
+  (style_element
+    (style_start_tag)
+    (style_text
+      (raw_text))
+    (output_tag
+      (output_open)
+      (identifier)
+      (close))
+    (style_text
+      (raw_text))
+    (style_end_tag))
+  (text))
+
+================================================================================
+Script raw text with interpolation
+================================================================================
+
+<script type="application/json">
+  {{= data | json }}
+</script>
+
+--------------------------------------------------------------------------------
+
+(document
+  (text)
+  (script_element
+    (script_start_tag)
+    (script_text
+      (raw_text))
+    (output_tag
+      (output_open)
+      (identifier)
+      (identifier)
+      (close))
+    (script_text
+      (raw_text))
+    (script_end_tag))
+  (text))
+
+================================================================================
+Ordinary html tags stay text
+================================================================================
+
+<div class="x">Hello <span>world</span></div>
+
+--------------------------------------------------------------------------------
+
+(document
+  (text)
+  (text)
+  (text)
+  (text)
   (text))

@@ -4,31 +4,71 @@
 /**
  * Janja template grammar.
  *
- * This is an intentionally tolerant, token-oriented grammar. It does not try to
- * recover the full precedence/associativity of Janja expressions; instead it
- * exposes fine-grained terminal nodes so highlight queries can distinguish
- * strings, numbers, keywords, operators, filters, calls and member access.
+ * Tolerant, token-oriented grammar. It exposes fine-grained terminal nodes so
+ * highlight queries can distinguish strings, numbers, keywords, operators,
+ * filters, calls and member access.
  *
- * Tag delimiters (from packages/janja/src/options.ts):
+ * Delimiters (packages/janja/src/options.ts):
  *   comment   {{# ... #}}
  *   output    {{= ... }}
  *   directive {{ name ... }}
- * A leading/trailing "-" is whitespace control and is absorbed into the
- * open/close terminal tokens to avoid an ambiguity with subtraction.
+ *
+ * All template text and the `<style>`/`<script>` raw-text state machine are
+ * owned by the external scanner (src/scanner.c). This avoids a lexical
+ * competition between a greedy internal `text` regex and the raw-text element
+ * terminals, and lets Zed inject CSS/JS directly into the raw fragments
+ * without a nested Janja -> combined-HTML -> CSS injection chain.
  */
 module.exports = grammar({
   name: 'janja_template',
 
   extras: () => [/\s+/],
 
+  externals: $ => [
+    $._text,
+    $._style_open_tag,
+    $._style_raw_text,
+    $._style_close_tag,
+    $._script_open_tag,
+    $._script_raw_text,
+    $._script_close_tag,
+  ],
+
   rules: {
     document: ($) => repeat($._node),
 
-    _node: ($) => choice($.comment, $.output_tag, $.directive_tag, $.text),
+    _node: ($) =>
+      choice(
+        $.comment,
+        $.output_tag,
+        $.directive_tag,
+        $.style_element,
+        $.script_element,
+        $.text,
+      ),
 
-    // Ordinary template/HTML text. A lone "{" that does not begin a special
-    // marker is consumed here; a real "{{" marker wins by longest match.
-    text: () => /[^{]+|\{/,
+    // Ordinary text/markup run (the external scanner stops before any Janja
+    // marker and before a `<style>`/`<script>` start tag).
+    text: ($) => $._text,
+
+    // --- Raw-text HTML elements ------------------------------------------
+    style_element: ($) =>
+      seq(
+        alias($._style_open_tag, $.style_start_tag),
+        repeat(choice($.style_text, $.comment, $.output_tag, $.directive_tag)),
+        alias($._style_close_tag, $.style_end_tag),
+      ),
+
+    style_text: ($) => alias($._style_raw_text, $.raw_text),
+
+    script_element: ($) =>
+      seq(
+        alias($._script_open_tag, $.script_start_tag),
+        repeat(choice($.script_text, $.comment, $.output_tag, $.directive_tag)),
+        alias($._script_close_tag, $.script_end_tag),
+      ),
+
+    script_text: ($) => alias($._script_raw_text, $.raw_text),
 
     // --- Comments ---------------------------------------------------------
     comment: ($) =>
@@ -36,7 +76,6 @@ module.exports = grammar({
 
     comment_open: () => /\{\{#-?/,
     comment_close: () => /-?#\}\}/,
-    // Stop before "#}}" (and the optional "-" is matched by comment_close).
     comment_body: () => /([^#]|#[^}])+/,
 
     // --- Output tags: {{= ... }} -----------------------------------------
@@ -52,27 +91,17 @@ module.exports = grammar({
 
     directive_content: ($) => seq($.directive_name, repeat($._expression)),
 
-    // The first word of a directive is always its control name, even when it
-    // is a word that also appears as an operator inside an expression.
     directive_name: () => /[A-Za-z_$][\w$]*/,
 
     close: () => /-?\}\}/,
 
     // --- Expression tokens ----------------------------------------------
-    // A flat, permissive stream: any sequence of valid tokens parses, which
-    // keeps legal-but-unusual templates free of large ERROR regions. All
-    // words are the same `identifier` node; reserved words and literals are
-    // classified in highlights.scm with `#any-of?` so the lexer never has to
-    // decide between a keyword literal and an identifier.
     _expression: ($) =>
       choice(
         $.string,
         $.number,
         $.identifier,
         $.operator,
-
-        // Structural punctuation is kept as explicit anonymous tokens so
-        // queries can anchor calls, member access and filters.
         '(',
         ')',
         '[',
@@ -91,8 +120,6 @@ module.exports = grammar({
 
     identifier: () => /[A-Za-z_$][\w$]*/,
 
-    // Symbols not listed individually above. "|" and "." are intentionally
-    // excluded so their adjacency to identifiers can be queried.
     operator: () => /[+\-*\/%=<>!&^~]+/,
   },
 });

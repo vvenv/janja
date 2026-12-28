@@ -5,6 +5,15 @@
 ; first so the more specific patterns below override them.
 
 ; ---------------------------------------------------------------------------
+; Raw-text HTML elements: <style>/<script> start/end tags
+; ---------------------------------------------------------------------------
+
+(style_start_tag) @tag
+(style_end_tag) @tag
+(script_start_tag) @tag
+(script_end_tag) @tag
+
+; ---------------------------------------------------------------------------
 ; Comments: {{# ... #}}
 ; ---------------------------------------------------------------------------
 
