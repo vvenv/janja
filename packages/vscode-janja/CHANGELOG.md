@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.18](https://github.com/vvenv/janja/compare/vscode-janja-v0.1.17...vscode-janja-v0.1.18) (2026-12-28)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * janja-language-server bumped to 0.1.18
+
 ## [0.1.17](https://github.com/vvenv/janja/compare/vscode-janja-v0.1.16...vscode-janja-v0.1.17) (2026-12-27)
 
 
