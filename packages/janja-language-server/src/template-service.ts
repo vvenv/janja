@@ -113,7 +113,7 @@ export class TemplateService {
     const diagnostics: TemplateDiagnostic[] = [];
 
     for (const { value, start, end } of includes) {
-      if (!this.#files.templateFile(root, value)) {
+      if (!this.#files.resolveTemplate(root, value)) {
         diagnostics.push({
           message: `Template "${value}" not found`,
           start,
@@ -217,13 +217,13 @@ export class TemplateService {
     const include = spanAt(includes, offset);
 
     if (include) {
-      const target = this.#files.templateFile(root, include.value);
+      const resolved = this.#files.resolveTemplate(root, include.value);
 
-      return target
+      return resolved
         ? {
             start: include.start,
             end: include.end,
-            targets: [location(target, '', 0, 0)],
+            targets: [location(resolved.file, '', 0, 0)],
           }
         : null;
     }
@@ -272,10 +272,10 @@ export class TemplateService {
     }
 
     if (include) {
-      return this.#files.templates(root).map((label) => ({
+      return this.#files.includeTemplates(root, include.value).map((label) => ({
         label,
-        kind: 'file',
-        range: [include.start + 1, include.end - 1],
+        kind: 'file' as const,
+        range: [include.start + 1, include.end - 1] as [number, number],
       }));
     }
 
@@ -409,7 +409,6 @@ export class TemplateService {
         .slice(root.directory.length)
         .replace(/^[\\/]/, ''),
     );
-    const templates = this.#files.templates(root);
 
     return program.update(file, text, root, () =>
       generateVirtualCode(text, {
@@ -424,18 +423,19 @@ export class TemplateService {
         ),
         context: this.#files.context(root, path, text),
         resolveInclude: (include) => {
-          const target = this.#files.templateFile(root, include);
+          const resolved = this.#files.resolveTemplate(root, include);
 
-          return target
-            ? this.#files.context(root, include, this.#files.read(target) ?? '')
+          return resolved
+            ? this.#files.context(
+                { ...root, directory: resolved.root },
+                resolved.namespace
+                  ? include.slice(include.indexOf(':') + 1)
+                  : include,
+                this.#files.read(resolved.file) ?? '',
+              )
             : null;
         },
-        listIncludes: (prefix) =>
-          templates.filter(
-            (name) =>
-              name.startsWith(prefix) &&
-              !name.slice(prefix.length).includes('/'),
-          ),
+        listIncludes: (prefix) => this.#files.includeTemplates(root, prefix),
       }),
     );
   }

@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, extname, join, resolve } from 'node:path';
+import { dirname, extname, join, resolve, sep } from 'node:path';
 import { parseProjectFilters, PROJECT_CONFIG } from 'janja';
 import { parseTemplateParams } from './template-params.js';
 import type { Root, TemplateServiceOptions } from './template-service-types.js';
@@ -8,7 +8,97 @@ import type { TemplateContext } from './virtual-code-types.js';
 
 const EXTENSIONS = ['.janja', '.html'];
 
+const NAMESPACE_PATTERN = /^[a-z][a-z0-9_-]*$/;
+
 export const unixPath = (path: string) => path.replaceAll('\\', '/');
+
+export interface ResolvedTemplate {
+  /** Absolute path to the template file (extension already appended). */
+  file: string;
+  /** Absolute root the path was resolved against. */
+  root: string;
+  /** Namespace used, or `null` for the project root itself. */
+  namespace: string | null;
+}
+
+/**
+ * Resolves an include name against the project root and its declared import
+ * roots (`janja.json` `"imports"`). Returns `null` for an undeclared namespace,
+ * an escape attempt or a missing template.
+ */
+function resolveTemplate(
+  root: Root,
+  name: string,
+  exists: (file: string) => boolean,
+): ResolvedTemplate | null {
+  if (!name || name.includes('\0')) {
+    return null;
+  }
+
+  const colon = name.indexOf(':');
+
+  if (colon === -1) {
+    const base = resolveInside(root.directory, name);
+    const file = base && findTemplate(base, name, exists);
+
+    return file ? { file, root: root.directory, namespace: null } : null;
+  }
+
+  const namespace = name.slice(0, colon);
+  const relative = name.slice(colon + 1);
+
+  if (!NAMESPACE_PATTERN.test(namespace) || !relative) {
+    return null;
+  }
+
+  const declared = root.config.imports.find(
+    ([alias]) => alias === namespace,
+  )?.[1];
+
+  if (!declared) {
+    return null;
+  }
+
+  const importRoot = resolve(root.directory, declared);
+  const base = resolveInside(importRoot, relative);
+  const file = base && findTemplate(base, relative, exists);
+
+  return file ? { file, root: importRoot, namespace } : null;
+}
+
+/** Joins `relative` onto `baseRoot` and rejects `..` escapes. */
+function resolveInside(baseRoot: string, relative: string): string | null {
+  if (relative.includes('..')) {
+    return null;
+  }
+
+  const root = resolve(baseRoot);
+  const base = resolve(root, relative);
+
+  if (base !== root && !base.startsWith(`${root}${sep}`)) {
+    return null;
+  }
+
+  return base;
+}
+
+function findTemplate(
+  base: string,
+  name: string,
+  exists: (file: string) => boolean,
+): string | null {
+  const candidates = extname(name)
+    ? [base]
+    : EXTENSIONS.map((extension) => `${base}${extension}`);
+
+  for (const file of candidates) {
+    if (exists(file)) {
+      return file;
+    }
+  }
+
+  return null;
+}
 
 /** Files of the projects templates are in, as open editors have them. */
 export class ProjectFiles {
@@ -80,19 +170,12 @@ export class ProjectFiles {
   }
 
   templateFile(root: Root, path: string): string | null {
-    const candidates = extname(path)
-      ? [path]
-      : EXTENSIONS.map((extension) => `${path}${extension}`);
+    return this.resolveTemplate(root, path)?.file ?? null;
+  }
 
-    for (const candidate of candidates) {
-      const file = resolve(root.directory, candidate);
-
-      if (this.read(file) !== null) {
-        return file;
-      }
-    }
-
-    return null;
+  /** Namespace-aware counterpart of {@link templateFile}. */
+  resolveTemplate(root: Root, path: string): ResolvedTemplate | null {
+    return resolveTemplate(root, path, (file) => this.read(file) !== null);
   }
 
   /** Paths of all templates of a project, as an include names them. */
@@ -112,6 +195,35 @@ export class ProjectFiles {
         return extension ? [path.slice(0, -extension.length)] : [];
       },
     );
+  }
+
+  /**
+   * Templates reachable under an include `prefix`, including a declared
+   * `namespace:` root. Bare prefixes list the active project only.
+   */
+  includeTemplates(root: Root, prefix: string): string[] {
+    const colon = prefix.indexOf(':');
+
+    if (colon === -1) {
+      return this.templates(root).filter((name) => name.startsWith(prefix));
+    }
+
+    const namespace = prefix.slice(0, colon);
+    const declared = root.config.imports.find(
+      ([alias]) => alias === namespace,
+    )?.[1];
+
+    if (!NAMESPACE_PATTERN.test(namespace) || !declared) {
+      return [];
+    }
+
+    const importRoot = resolve(root.directory, declared);
+
+    // Listing the whole imported root and filtering by the full prefix handles
+    // both directory prefixes (`ns:snippets/`) and partial names (`ns:sh`).
+    return this.templates({ ...root, directory: importRoot })
+      .map((name) => `${namespace}:${name}`)
+      .filter((name) => name.startsWith(prefix));
   }
 
   context(root: Root, path: string, text: string): TemplateContext {

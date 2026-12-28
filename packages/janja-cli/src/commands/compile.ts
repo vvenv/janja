@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, stat, writeFile } from 'fs/promises';
 import { basename, dirname, join, relative, resolve, sep } from 'path';
 import { Command } from 'commander';
 import { precompile } from 'janja';
+import { loadImports, resolveImportPath } from '../imports.js';
 
 export interface CompileOptions {
   recursive?: boolean;
@@ -77,19 +78,25 @@ export async function findTemplates(dir: string, recursive?: boolean) {
 
 /**
  * Includes are resolved relative to the root directory, with or without the
- * template extension, and may not point outside of it.
+ * template extension, and may not point outside of it. Declared cross-root
+ * namespaces (`janja.json` `"imports": { "shared": "../shared" }`) are resolved
+ * against their own root.
  */
 export function createLoader(root: string) {
   const base = resolve(root);
 
+  let importsPromise: Promise<Map<string, string>> | undefined;
+
+  const importsFor = () => (importsPromise ??= loadImports(base));
+
   return async (path: string) => {
-    for (const candidate of [path, `${path}.janja`, `${path}.html`]) {
-      const file = resolve(base, candidate);
+    const imports = await importsFor();
+    const resolvedBase = resolveImportPath(base, path, imports);
+    const candidates = resolvedBase
+      ? [resolvedBase, `${resolvedBase}.janja`, `${resolvedBase}.html`]
+      : [];
 
-      if (!file.startsWith(base + sep)) {
-        break;
-      }
-
+    for (const file of candidates) {
       try {
         return await readFile(file, 'utf-8');
       } catch {

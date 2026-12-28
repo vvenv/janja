@@ -9,6 +9,11 @@ export interface TypesConfig {
   filterTypes: string | null;
   /** Default-language translation files; the first one with a key wins */
   locales: string[];
+  /**
+   * Cross-template roots declared as `"imports": { namespace: "../root" }`.
+   * Values are the raw paths from `janja.json`, resolved against its directory.
+   */
+  imports: [namespace: string, target: string][];
 }
 
 export function parseTypesConfig(json: string): TypesConfig {
@@ -22,7 +27,8 @@ export function parseTypesConfig(json: string): TypesConfig {
 
   const string = (value: unknown) =>
     typeof value === 'string' && value ? value : null;
-  const { contexts, locales } = config;
+  const { contexts, locales, imports } = config;
+  const namespacePattern = /^[a-z][a-z0-9_-]*$/;
 
   return {
     types: string(config.types),
@@ -36,6 +42,15 @@ export function parseTypesConfig(json: string): TypesConfig {
     locales: Array.isArray(locales)
       ? locales.filter((file): file is string => typeof file === 'string')
       : [],
+    imports:
+      imports && typeof imports === 'object' && !Array.isArray(imports)
+        ? Object.entries(imports).filter(
+            (entry): entry is [string, string] =>
+              namespacePattern.test(entry[0]) &&
+              typeof entry[1] === 'string' &&
+              (entry[1] as string).trim().length > 0,
+          )
+        : [],
   };
 }
 

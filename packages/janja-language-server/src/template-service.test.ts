@@ -260,3 +260,56 @@ it('says why types are not checked', () => {
   // The rest does not need them
   expect(untyped.getDiagnostics(page(), '{{= "x" | t }}')).toHaveLength(1);
 });
+
+it('resolves includes declared under janja.json "imports" namespaces', () => {
+  const importedRoot = mkdtempSync(join(tmpdir(), 'janja-imports-'));
+  const projectRoot = mkdtempSync(join(tmpdir(), 'janja-theme-'));
+
+  try {
+    writeFileSync(
+      join(importedRoot, 'shared.janja'),
+      '{{#\n@param {string} label\n#}}\n{{= label }}',
+    );
+    mkdirSync(join(projectRoot, 'layouts'), { recursive: true });
+    writeFileSync(
+      join(projectRoot, 'janja.json'),
+      JSON.stringify({ imports: { shared: importedRoot } }),
+    );
+
+    const layout = join(projectRoot, 'layouts/base.janja');
+
+    writeFileSync(layout, '{{ include "shared:shared" }}');
+
+    const svc = new TemplateService();
+    const text = '{{ include "shared:shared" }}';
+
+    // The namespaced include exists: no "not found" diagnostic
+    expect(svc.getDiagnostics(layout, text).map((d) => d.message)).toEqual([]);
+
+    // Go-to-definition lands in the imported root
+    const offset = text.indexOf('shared:shared') + 3;
+    const definition = svc.getDefinition(layout, text, offset);
+
+    expect(definition?.targets[0]?.file).toBe(
+      join(importedRoot, 'shared.janja'),
+    );
+
+    // Completion lists templates of the namespaced root
+    // Cursor just inside the closing quote of the namespaced include.
+    const partial = '{{ include "shared:sh" }}';
+    const cursor = partial.lastIndexOf('"') - 1;
+    const completed = svc.getCompletions(layout, partial, cursor);
+
+    expect(completed.map((c) => c.label)).toContain('shared:shared');
+
+    // Undeclared namespaces are still rejected
+    expect(
+      svc
+        .getDiagnostics(layout, '{{ include "other:nope" }}')
+        .map((d) => d.message),
+    ).toEqual(['Template "other:nope" not found']);
+  } finally {
+    rmSync(importedRoot, { recursive: true, force: true });
+    rmSync(projectRoot, { recursive: true, force: true });
+  }
+});
