@@ -1,5 +1,20 @@
 # Changelog
 
+## [3.6.0](https://github.com/vvenv/janja/compare/janja-cli-v3.5.0...janja-cli-v3.6.0) (2027-01-01)
+
+
+### Features
+
+* wrap long opening-tag attributes at printWidth ([d0456cd](https://github.com/vvenv/janja/commit/d0456cd0128c0d46bd7398bd4910ac5fa69277a8))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * janja bumped to 4.15.0
+    * janja-language-server bumped to 0.1.19
+
 ## [3.5.0](https://github.com/vvenv/janja/compare/janja-cli-v3.4.1...janja-cli-v3.5.0) (2026-12-28)
 
 
