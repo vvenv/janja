@@ -162,13 +162,23 @@ export function getCompletions(
   return /(^|[\s(,])[A-Za-z_]*$/.test(inside) ? keywords : [];
 }
 
+export interface FormatDocumentOptions {
+  /** Spaces per indent level (default 2). */
+  tabWidth?: number;
+  /** Wrap opening tag attributes past this width (default 80, 0 disables). */
+  printWidth?: number;
+}
+
 /**
  * The formatted text, or `null` when there is nothing to change or the
  * template cannot be formatted (an unclosed tag, typically while typing).
  */
-export function formatDocument(text: string): string | null {
+export function formatDocument(
+  text: string,
+  options: FormatDocumentOptions = {},
+): string | null {
   try {
-    const formatted = formatTemplate(text);
+    const formatted = formatTemplate(text, options);
 
     return formatted === text ? null : formatted;
   } catch {

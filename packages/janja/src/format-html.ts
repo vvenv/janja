@@ -6,6 +6,7 @@ import {
   scanLine,
   startsMultilineHtmlTag,
 } from './format-html-scan';
+import { parseStartTag } from './format-html-tag';
 import { indentJs } from './format-js';
 
 export type { HtmlFormatOptions } from './format-html-scan';
@@ -15,13 +16,15 @@ const REINDENT_HTML = new Set(['script', 'style']);
 
 /**
  * Reindent a template that already had its Janja tags normalised.
- * Only leading whitespace on each line changes; line breaks and
- * intra-line spacing stay put. Content inside pre/textarea is left alone;
+ * Existing line breaks and intra-line spacing stay put, except that a
+ * line-leading opening tag longer than `printWidth` has its attributes
+ * split one per line. Content inside pre/textarea is left alone;
  * `script` / `style` bodies are brace-reindented; `stylesheet` bodies are
  * formatted as an HTML fragment (so nested `<style>` gets CSS indent).
  */
 export function indentHtml(source: string, options: HtmlFormatOptions) {
   const tabWidth = options.tabWidth ?? 2;
+  const printWidth = options.printWidth ?? 80;
   const pad = ' '.repeat(Math.max(0, tabWidth));
   const eol = source.includes('\r\n') ? '\r\n' : '\n';
   const lines = source.split(/\r?\n/);
@@ -74,6 +77,7 @@ export function indentHtml(source: string, options: HtmlFormatOptions) {
       continue;
     }
 
+    const wasInComment = state.inComment;
     const { pieces, prefixClosers } = scanLine(content, options, state);
     const activeSensitive = sensitive;
     const closesSensitive =
@@ -118,12 +122,54 @@ export function indentHtml(source: string, options: HtmlFormatOptions) {
     }
 
     const lineDepth = Math.max(0, depth - prefixClosers);
+    const indent = pad.repeat(lineDepth);
     const continuesSelfClosingTag = /^\/\s*>\s*$/.test(content);
+    const tag =
+      !wasInComment && !state.inComment && printWidth > 0 && content[0] === '<'
+        ? parseStartTag(content, options)
+        : null;
+    const wrapTag =
+      tag && tag.attrs.length >= 2 && indent.length + tag.end > printWidth
+        ? tag
+        : null;
 
-    out.push(content.length === 0 ? '' : pad.repeat(lineDepth) + content);
+    if (wrapTag) {
+      const [firstAttr, ...restAttrs] = wrapTag.attrs;
+      const openerLine = indent + wrapTag.opener;
+      const keepFirstAttr =
+        firstAttr !== undefined &&
+        openerLine.length + 1 + firstAttr.length <= printWidth;
+
+      if (keepFirstAttr) {
+        out.push(`${openerLine} ${firstAttr}`);
+
+        for (const attr of restAttrs) {
+          out.push(pad.repeat(lineDepth + 1) + attr);
+        }
+      } else {
+        out.push(openerLine);
+
+        for (const attr of wrapTag.attrs) {
+          out.push(pad.repeat(lineDepth + 1) + attr);
+        }
+      }
+
+      if (wrapTag.trailing.trim() === '') {
+        out.push(indent + wrapTag.close + wrapTag.trailing);
+      } else {
+        out.push(pad.repeat(lineDepth + 1) + wrapTag.close + wrapTag.trailing);
+      }
+    } else {
+      out.push(content.length === 0 ? '' : indent + content);
+    }
+
     applyDepth(pieces);
 
-    if (!state.inComment && startsMultilineHtmlTag(content, options)) {
+    if (
+      !wrapTag &&
+      !state.inComment &&
+      startsMultilineHtmlTag(content, options)
+    ) {
       multilineTag = {
         baseDepth: lineDepth,
         openedElement: pieces.some((piece) => piece.kind === 'open'),

@@ -48,6 +48,8 @@ const DIR_CLOSE = new Set([
 
 export type HtmlFormatOptions = {
   tabWidth?: number;
+  /** Wrap opening tag attributes past this width (default 80, 0 disables). */
+  printWidth?: number;
   commentOpen: string;
   commentClose: string;
   directiveOpen: string;
@@ -375,7 +377,7 @@ function endOfHtmlTag(
   return line.length;
 }
 
-function trySkipJanja(
+export function trySkipJanja(
   line: string,
   i: number,
   options: HtmlFormatOptions,

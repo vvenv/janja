@@ -25,6 +25,11 @@ export type FormatOptions = Pick<
   /** Spaces per indent level when reformatting HTML (default 2). */
   tabWidth?: number;
   /**
+   * Maximum width of a line-leading opening tag before its attributes are
+   * wrapped one per line (default 80). `0` disables wrapping.
+   */
+  printWidth?: number;
+  /**
    * Reindent HTML and block directives. Default `true`. Pass `false` to only
    * normalise spacing inside tags (legacy behaviour).
    */
@@ -47,9 +52,10 @@ const shape = (exp: Exp | null) =>
  *        {{#note#}}       ->  {{# note #}}
  *
  * 2. Unless `html: false`, reindent HTML elements and block directives
- *    (`if` / `for` / …). Only leading whitespace on each line changes;
- *    attribute values (including embedded tags) and whitespace-sensitive
- *    elements (`pre`, `script`, …) are left alone.
+ *    (`if` / `for` / …). Leading whitespace changes, and a line-leading
+ *    opening tag wider than `printWidth` (default 80; `0` disables) has its
+ *    attributes put one per line. Attribute values (including embedded tags) and
+ *    whitespace-sensitive elements (`pre`, `script`, …) are left alone.
  *
  * A tag is left exactly as written whenever its expression does not parse or
  * reformatting would not provably keep its meaning. Formatting twice gives
@@ -153,6 +159,7 @@ export function formatTemplate(template: string, options: FormatOptions = {}) {
 
   return indentHtml(tagged, {
     tabWidth: options.tabWidth,
+    printWidth: options.printWidth,
     commentOpen: merged.commentOpen,
     commentClose: merged.commentClose,
     directiveOpen: merged.directiveOpen,

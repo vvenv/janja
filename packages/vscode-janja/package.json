@@ -70,6 +70,17 @@
         "editor.defaultFormatter": "vvenv.vscode-janja",
         "editor.formatOnSave": true
       }
+    },
+    "configuration": {
+      "title": "Janja",
+      "properties": {
+        "janja.format.printWidth": {
+          "type": "number",
+          "default": 80,
+          "minimum": 0,
+          "description": "Wrap a line-leading opening tag's attributes past this width; 0 disables wrapping."
+        }
+      }
     }
   },
   "scripts": {

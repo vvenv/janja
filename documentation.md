@@ -459,7 +459,7 @@ formatTemplate('<p>{{=name|upper}}</p>{{if a  eq 1}}x{{endif}}');
 // '<p>{{= name | upper }}</p>{{ if a eq 1 }}x{{ endif }}'
 ```
 
-Janja expressions are rewritten only when the result provably parses to the same expression. By default, HTML elements and block directives are reindented; multiline attributes are indented under their opening tag and closing delimiters align with the tag. Text content, whitespace-sensitive elements and multi-line comments are preserved. Pass `{ html: false }` to only normalize Janja tags.
+Janja expressions are rewritten only when the result provably parses to the same expression. By default, HTML elements and block directives are reindented; multiline attributes are indented under their opening tag and closing delimiters align with the tag. A line-leading opening tag wider than `printWidth` (default 80) has its attributes put one per line, keeping the first attribute on the opener when it fits; pass `printWidth: 0` to disable wrapping. Text content, whitespace-sensitive elements and multi-line comments are preserved. Pass `{ html: false }` to only normalize Janja tags.
 
 ### createFileLoader()
 

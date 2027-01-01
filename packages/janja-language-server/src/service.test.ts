@@ -111,6 +111,15 @@ it('formats documents', () => {
   expect(formatDocument('{{= a')).toBeNull();
 });
 
+it('formats documents with a custom print width', () => {
+  const template = '<div class="a" data-x="1">x</div>';
+
+  expect(formatDocument(template, { printWidth: 20 })).toBe(
+    '<div class="a"\n  data-x="1"\n  >x</div>',
+  );
+  expect(formatDocument(template, { printWidth: 0 })).toBeNull();
+});
+
 it('returns the include path and span for cmd+click', () => {
   // cursor anywhere inside the string literal
   const text = 'hello\n{{ include "./partials/header.janja" }}\nworld';

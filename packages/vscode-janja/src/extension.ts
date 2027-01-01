@@ -280,7 +280,10 @@ export function activate(context: vscode.ExtensionContext) {
     }),
     vscode.languages.registerDocumentFormattingEditProvider('janja', {
       provideDocumentFormattingEdits(document) {
-        const formatted = formatDocument(document.getText());
+        const printWidth = vscode.workspace
+          .getConfiguration('janja', document.uri)
+          .get<number>('format.printWidth', 80);
+        const formatted = formatDocument(document.getText(), { printWidth });
 
         return formatted === null
           ? []

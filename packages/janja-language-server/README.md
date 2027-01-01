@@ -14,8 +14,10 @@ that speaks LSP.
 - **Translation keys**: Go to Definition opens the entry of the default language
 - **Hover** signatures and documentation for directives, built-in filters, and
   project filters declared in `janja.json`
-- **Formatting** of whole documents: normalises the spacing inside tags and
-  never touches the text between them
+- **Formatting** of whole documents: normalises the spacing inside tags,
+  reindents HTML and wraps long opening-tag attributes (default width 80;
+  clients can pass `printWidth` in the `textDocument/formatting` options, `0`
+  disables wrapping), and never touches the text between tags
 
 ```bash
 npm install -g janja-language-server

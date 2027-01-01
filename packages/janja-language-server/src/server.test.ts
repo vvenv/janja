@@ -232,6 +232,27 @@ it('formats documents', async () => {
   ).toEqual([]);
 });
 
+it('forwards printWidth from formatting options', async () => {
+  const text = '<div class="a" data-x="1">x</div>';
+
+  await open(text);
+
+  expect(
+    await client.sendRequest('textDocument/formatting', {
+      textDocument: { uri },
+      options: { tabSize: 2, insertSpaces: true, printWidth: 20 },
+    }),
+  ).toEqual([
+    {
+      range: {
+        start: { line: 0, character: 0 },
+        end: { line: 0, character: text.length },
+      },
+      newText: '<div class="a"\n  data-x="1"\n  >x</div>',
+    },
+  ]);
+});
+
 it('resolves go-to-definition against the janja.json theme root', async () => {
   // A real theme layout on disk: the marker file sits at the theme root,
   // the document lives in a subdirectory.

@@ -33,6 +33,24 @@ it('formats files in place and reports what changed', async () => {
   expect(await readFile(join(dir, 'broken.janja'), 'utf-8')).toBe('{{= name');
 });
 
+it('passes printWidth to the formatter', async () => {
+  const file = join(dir, 'long.janja');
+  const source =
+    '<div class="shop-section" data-id="1" data-type="hero" data-group="template">x</div>';
+
+  await writeFile(file, source);
+  await formatTemplates(file, { printWidth: 40 });
+
+  expect(await readFile(file, 'utf-8')).toBe(
+    '<div class="shop-section"\n  data-id="1"\n  data-type="hero"\n  data-group="template"\n  >x</div>',
+  );
+
+  await writeFile(file, source);
+  await formatTemplates(file, { printWidth: 0 });
+
+  expect(await readFile(file, 'utf-8')).toBe(source);
+});
+
 it('does not write in check mode', async () => {
   const results = await formatTemplates(join(dir, 'messy.janja'), {
     check: true,

@@ -183,6 +183,118 @@ height="64"
   expect(formatTemplate(expected)).toBe(expected);
 });
 
+it('wraps a long opening tag with one attribute per line', () => {
+  const template = `<div>
+{{ for section of sections }}
+<div class="shop-section" data-section-id="{{= section.id }}" data-section-type="{{= section.type }}" data-section-group="template">
+{{ include "sections/" + section.type with section }}
+</div>
+{{ endfor }}
+</div>`;
+
+  const expected = `<div>
+  {{ for section of sections }}
+    <div class="shop-section"
+      data-section-id="{{= section.id }}"
+      data-section-type="{{= section.type }}"
+      data-section-group="template"
+    >
+      {{ include "sections/" + section.type with section }}
+    </div>
+  {{ endfor }}
+</div>`;
+
+  expect(formatTemplate(template)).toBe(expected);
+  expect(formatTemplate(expected)).toBe(expected);
+});
+
+it('wraps a long self-closing tag with its delimiter aligned to the opener', () => {
+  const template = `<div>
+  <img class="account-profile__avatar" src="{{= customer.avatar_url }}" alt="" width="64" height="64" />
+</div>`;
+
+  const expected = `<div>
+  <img class="account-profile__avatar"
+    src="{{= customer.avatar_url }}"
+    alt=""
+    width="64"
+    height="64"
+  />
+</div>`;
+
+  expect(formatTemplate(template)).toBe(expected);
+  expect(formatTemplate(expected)).toBe(expected);
+});
+
+it('keeps content after a wrapped tag on its delimiter line', () => {
+  const template = `<div>
+  <p class="cart-item__price cart-item__price--sale" data-item-id="{{= item.id }}">{{= item.price }}</p>
+  <p>after</p>
+</div>`;
+
+  const expected = `<div>
+  <p class="cart-item__price cart-item__price--sale"
+    data-item-id="{{= item.id }}"
+    >{{= item.price }}</p>
+  <p>after</p>
+</div>`;
+
+  expect(formatTemplate(template)).toBe(expected);
+  expect(formatTemplate(expected)).toBe(expected);
+});
+
+it('respects printWidth and lets 0 disable wrapping', () => {
+  const template = '<div class="a" data-x="1">x</div>';
+
+  expect(formatTemplate(template, { printWidth: 40 })).toBe(template);
+  expect(formatTemplate(template, { printWidth: 20 })).toBe(
+    '<div class="a"\n  data-x="1"\n  >x</div>',
+  );
+  expect(formatTemplate(template, { printWidth: 0 })).toBe(template);
+});
+
+it('puts the first attribute on its own line when it does not fit beside the tag', () => {
+  const template =
+    '<div data-long-attribute="1234567890" class="a" data-x="1">x</div>';
+
+  expect(formatTemplate(template, { printWidth: 30 })).toBe(
+    '<div\n  data-long-attribute="1234567890"\n  class="a"\n  data-x="1"\n  >x</div>',
+  );
+});
+
+it('does not wrap a long tag with only one attribute', () => {
+  const template =
+    '<a href="https://example.com/a/very/long/path/that/exceeds/eighty/characters">x</a>';
+
+  expect(formatTemplate(template)).toBe(template);
+});
+
+it('does not split attributes at spaces inside quotes or Janja tags', () => {
+  const template =
+    '<a class="x" href="{{= url | default("https://example.com") }}" aria-label="{{= "general.preferences" | t }}" data-on="{{ if on }}yes{{ endif }}">link</a>';
+  const formatted = formatTemplate(template);
+
+  expect(formatted).toContain(
+    'href="{{= url | default("https://example.com") }}"',
+  );
+  expect(formatted).toContain('aria-label="{{= "general.preferences" | t }}"');
+  expect(formatted).toContain('data-on="{{ if on }}yes{{ endif }}"');
+  expect(formatTemplate(formatted)).toBe(formatted);
+});
+
+it('does not wrap tags inside comments or in the middle of a line', () => {
+  const comment = `{{#
+<div class="shop-section" data-a="1" data-b="2" data-c="3" data-d="4">
+#}}`;
+
+  expect(formatTemplate(comment)).toBe(comment);
+
+  const inline =
+    '{{ if on }}<div class="shop-section" data-a="1" data-b="2" data-c="3" data-d="4">{{ endif }}';
+
+  expect(formatTemplate(inline)).toBe(inline);
+});
+
 it('keeps depth correct when a multiline opening tag shares a line with its close', () => {
   const template = `<div>
 {{ if item.price }}

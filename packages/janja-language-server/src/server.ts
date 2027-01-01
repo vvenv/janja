@@ -298,9 +298,12 @@ export function startServer(connection: Connection) {
     };
   });
 
-  connection.onDocumentFormatting(({ textDocument }) => {
+  connection.onDocumentFormatting(({ textDocument, options }) => {
     const document = documents.get(textDocument.uri);
-    const formatted = document && formatDocument(document.getText());
+    const printWidth =
+      typeof options.printWidth === 'number' ? options.printWidth : undefined;
+    const formatted =
+      document && formatDocument(document.getText(), { printWidth });
 
     if (!formatted) {
       return [];
