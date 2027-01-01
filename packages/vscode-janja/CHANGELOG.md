@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.19](https://github.com/vvenv/janja/compare/vscode-janja-v0.1.18...vscode-janja-v0.1.19) (2027-01-01)
+
+
+### Features
+
+* wrap long opening-tag attributes at printWidth ([d0456cd](https://github.com/vvenv/janja/commit/d0456cd0128c0d46bd7398bd4910ac5fa69277a8))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * janja-language-server bumped to 0.1.19
+
 ## [0.1.18](https://github.com/vvenv/janja/compare/vscode-janja-v0.1.17...vscode-janja-v0.1.18) (2026-12-28)
 
 

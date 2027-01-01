@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.15.0](https://github.com/vvenv/janja/compare/janja-v4.14.0...janja-v4.15.0) (2027-01-01)
+
+
+### Features
+
+* wrap long opening-tag attributes at printWidth ([d0456cd](https://github.com/vvenv/janja/commit/d0456cd0128c0d46bd7398bd4910ac5fa69277a8))
+
 ## [4.14.0](https://github.com/vvenv/janja/compare/janja-v4.13.0...janja-v4.14.0) (2026-12-23)
 
 

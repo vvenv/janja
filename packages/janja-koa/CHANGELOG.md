@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.17](https://github.com/vvenv/janja/compare/janja-koa-v0.1.16...janja-koa-v0.1.17) (2027-01-01)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * janja bumped to 4.15.0
+  * peerDependencies
+    * janja bumped to 4.15.0
+
 ## [0.1.16](https://github.com/vvenv/janja/compare/janja-koa-v0.1.15...janja-koa-v0.1.16) (2026-12-23)
 
 
