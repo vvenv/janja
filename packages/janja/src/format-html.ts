@@ -6,13 +6,127 @@ import {
   scanLine,
   startsMultilineHtmlTag,
 } from './format-html-scan';
-import { parseStartTag } from './format-html-tag';
+import {
+  directiveOnlyLine,
+  layoutOpeningTag,
+  parseStartTag,
+} from './format-html-tag';
 import { indentJs } from './format-js';
 
 export type { HtmlFormatOptions } from './format-html-scan';
 
 /** HTML elements whose bodies are reindented (not left raw). */
 const REINDENT_HTML = new Set(['script', 'style']);
+
+interface MultilineTag {
+  baseDepth: number;
+  openedElement: boolean;
+  directiveDepth: number;
+}
+
+interface PendingTag {
+  baseDepth: number;
+  openedElement: boolean;
+  firstOnOpener: boolean;
+  lines: string[];
+}
+
+/** True when a line opens an HTML tag that continues on a later line. */
+function opensMultilineTag(
+  content: string,
+  inComment: boolean,
+  wrapped: boolean,
+  options: HtmlFormatOptions,
+): boolean {
+  return !wrapped && !inComment && startsMultilineHtmlTag(content, options);
+}
+
+function makePendingTag(
+  content: string,
+  baseDepth: number,
+  openedElement: boolean,
+): PendingTag {
+  const name = content.match(/^<[A-Za-z][A-Za-z0-9:-]*/);
+
+  return {
+    baseDepth,
+    openedElement,
+    firstOnOpener: name !== null && content.slice(name[0].length).trim() !== '',
+    lines: [content],
+  };
+}
+
+/** Lay out a multiline opening tag collected across source lines. */
+function formatBufferedTag(
+  pendingTag: PendingTag,
+  options: HtmlFormatOptions,
+  tabWidth: number,
+  printWidth: number,
+): { lines: string[]; close: '>' | '/>'; trailing: string } {
+  const pad = ' '.repeat(Math.max(0, tabWidth));
+  const tag = parseStartTag(pendingTag.lines.join('\n'), options);
+
+  if (!tag) {
+    return {
+      lines: pendingTag.lines.map((line) =>
+        line.length === 0 ? '' : pad.repeat(pendingTag.baseDepth) + line,
+      ),
+      close: '>',
+      trailing: '',
+    };
+  }
+
+  return {
+    lines: layoutOpeningTag(
+      tag.opener,
+      tag.groups,
+      tag.close,
+      tag.trailing,
+      pendingTag.baseDepth,
+      tabWidth,
+      printWidth,
+      pendingTag.firstOnOpener,
+    ).map(
+      (tagLine) =>
+        pad.repeat(pendingTag.baseDepth + tagLine.offset) + tagLine.text,
+    ),
+    close: tag.close,
+    trailing: tag.trailing,
+  };
+}
+
+/**
+ * Indent one continuation line of a multiline opening tag. Lines that are a
+ * single Janja block directive move the indentation depth for the lines under
+ * them.
+ */
+function multilineTagLineDepth(
+  multilineTag: MultilineTag,
+  content: string,
+  delimiterOnly: boolean,
+  options: HtmlFormatOptions,
+): number {
+  const directive = delimiterOnly ? null : directiveOnlyLine(content, options);
+
+  let { directiveDepth } = multilineTag;
+
+  if (directive === 'close' || directive === 'mid') {
+    directiveDepth = Math.max(0, directiveDepth - 1);
+
+    if (directive === 'close') {
+      multilineTag.directiveDepth = directiveDepth;
+    }
+  }
+
+  const lineDepth =
+    multilineTag.baseDepth + (delimiterOnly ? 0 : 1 + directiveDepth);
+
+  if (directive === 'open') {
+    multilineTag.directiveDepth += 1;
+  }
+
+  return lineDepth;
+}
 
 /**
  * Reindent a template that already had its Janja tags normalised.
@@ -34,7 +148,9 @@ export function indentHtml(source: string, options: HtmlFormatOptions) {
   // Attribute lines sit one level under the tag; its closing delimiter aligns
   // with the opener. `openedElement` lets a split self-closing custom tag undo
   // the depth counted when its first line was scanned.
-  let multilineTag: { baseDepth: number; openedElement: boolean } | null = null;
+  let multilineTag: MultilineTag | null = null;
+  /** Multiline opening tag being collected before laying out its attributes. */
+  let pendingTag: PendingTag | null = null;
   /** Raw lines inside a reindented body (`stylesheet` / `script` / `style`). */
   let bodyBuf: string[] | null = null;
 
@@ -47,10 +163,42 @@ export function indentHtml(source: string, options: HtmlFormatOptions) {
     const leading = line.match(/^[ \t]*/)?.[0].length ?? 0;
     const content = line.slice(leading);
 
+    if (pendingTag) {
+      pendingTag.lines.push(content);
+
+      if (findHtmlTagEnd(content, options) !== null) {
+        const formatted = formatBufferedTag(
+          pendingTag,
+          options,
+          tabWidth,
+          printWidth,
+        );
+
+        out.push(...formatted.lines);
+
+        if (pendingTag.openedElement && formatted.close === '/>') {
+          depth = Math.max(0, depth - 1);
+        }
+
+        if (formatted.trailing) {
+          applyDepth(scanLine(formatted.trailing, options, state).pieces);
+        }
+
+        pendingTag = null;
+      }
+
+      continue;
+    }
+
     if (multilineTag) {
       const tagEnd = findHtmlTagEnd(content, options);
       const delimiterOnly = /^(?:\/\s*)?>\s*$/.test(content);
-      const lineDepth = multilineTag.baseDepth + (delimiterOnly ? 0 : 1);
+      const lineDepth = multilineTagLineDepth(
+        multilineTag,
+        content,
+        delimiterOnly,
+        options,
+      );
 
       out.push(content.length === 0 ? '' : pad.repeat(lineDepth) + content);
 
@@ -129,35 +277,43 @@ export function indentHtml(source: string, options: HtmlFormatOptions) {
         ? parseStartTag(content, options)
         : null;
     const wrapTag =
-      tag && tag.attrs.length >= 2 && indent.length + tag.end > printWidth
+      tag &&
+      (tag.groups.length >= 2 ||
+        tag.groups.some((group) => group.kind === 'block')) &&
+      indent.length + tag.end > printWidth
         ? tag
         : null;
 
+    const multilineStart = opensMultilineTag(
+      content,
+      state.inComment,
+      Boolean(wrapTag),
+      options,
+    );
+
+    if (multilineStart && printWidth > 0) {
+      pendingTag = makePendingTag(
+        content,
+        lineDepth,
+        pieces.some((piece) => piece.kind === 'open'),
+      );
+      applyDepth(pieces);
+
+      continue;
+    }
+
     if (wrapTag) {
-      const [firstAttr, ...restAttrs] = wrapTag.attrs;
-      const openerLine = indent + wrapTag.opener;
-      const keepFirstAttr =
-        firstAttr !== undefined &&
-        openerLine.length + 1 + firstAttr.length <= printWidth;
-
-      if (keepFirstAttr) {
-        out.push(`${openerLine} ${firstAttr}`);
-
-        for (const attr of restAttrs) {
-          out.push(pad.repeat(lineDepth + 1) + attr);
-        }
-      } else {
-        out.push(openerLine);
-
-        for (const attr of wrapTag.attrs) {
-          out.push(pad.repeat(lineDepth + 1) + attr);
-        }
-      }
-
-      if (wrapTag.trailing.trim() === '') {
-        out.push(indent + wrapTag.close + wrapTag.trailing);
-      } else {
-        out.push(pad.repeat(lineDepth + 1) + wrapTag.close + wrapTag.trailing);
+      for (const attrLine of layoutOpeningTag(
+        wrapTag.opener,
+        wrapTag.groups,
+        wrapTag.close,
+        wrapTag.trailing,
+        lineDepth,
+        tabWidth,
+        printWidth,
+        true,
+      )) {
+        out.push(pad.repeat(lineDepth + attrLine.offset) + attrLine.text);
       }
     } else {
       out.push(content.length === 0 ? '' : indent + content);
@@ -165,14 +321,11 @@ export function indentHtml(source: string, options: HtmlFormatOptions) {
 
     applyDepth(pieces);
 
-    if (
-      !wrapTag &&
-      !state.inComment &&
-      startsMultilineHtmlTag(content, options)
-    ) {
+    if (multilineStart) {
       multilineTag = {
         baseDepth: lineDepth,
         openedElement: pieces.some((piece) => piece.kind === 'open'),
+        directiveDepth: 0,
       };
     }
 

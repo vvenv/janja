@@ -282,6 +282,103 @@ it('does not split attributes at spaces inside quotes or Janja tags', () => {
   expect(formatTemplate(formatted)).toBe(formatted);
 });
 
+it('keeps conditional attribute blocks together when wrapping', () => {
+  const template = `<div>
+  <link rel="{{= icon.rel }}"{{ if icon.type }} type="{{= icon.type }}"{{ endif }}{{ if icon.sizes }} sizes="{{= icon.sizes }}"{{ endif }} href="{{= icon.href }}" />
+  <p class="account-auth__hint" data-auth-code-hint {{ if auth.email_password_enabled }}hidden{{ endif }}>{{= text }}</p>
+  <img src="{{= url }}"{{ if loop.first }} fetchpriority="high"{{ else }} loading="lazy"{{ endif }} alt="" loading="lazy" />
+</div>`;
+
+  const expected = `<div>
+  <link rel="{{= icon.rel }}"
+    {{ if icon.type }} type="{{= icon.type }}"{{ endif }}
+    {{ if icon.sizes }} sizes="{{= icon.sizes }}"{{ endif }}
+    href="{{= icon.href }}"
+  />
+  <p class="account-auth__hint"
+    data-auth-code-hint
+    {{ if auth.email_password_enabled }}hidden{{ endif }}
+    >{{= text }}</p>
+  <img src="{{= url }}"
+    {{ if loop.first }} fetchpriority="high"{{ else }} loading="lazy"{{ endif }}
+    alt=""
+    loading="lazy"
+  />
+</div>`;
+
+  expect(formatTemplate(template)).toBe(expected);
+  expect(formatTemplate(expected)).toBe(expected);
+});
+
+it('breaks a long conditional attribute block by directive nesting', () => {
+  const template = `<div>
+  <img src="{{= image | image_width(144) }}"{{ if thumbnail_size }} width="{{= thumbnail_size.width }}" height="{{= thumbnail_size.height }}"{{ endif }}{{ if thumbnail_sources }} srcset="{{= thumbnail_sources }}" sizes="64px"{{ endif }} alt="" loading="lazy" />
+</div>`;
+
+  const expected = `<div>
+  <img src="{{= image | image_width(144) }}"
+    {{ if thumbnail_size }}
+      width="{{= thumbnail_size.width }}"
+      height="{{= thumbnail_size.height }}"
+    {{ endif }}
+    {{ if thumbnail_sources }}
+      srcset="{{= thumbnail_sources }}"
+      sizes="64px"
+    {{ endif }}
+    alt=""
+    loading="lazy"
+  />
+</div>`;
+
+  expect(formatTemplate(template)).toBe(expected);
+  expect(formatTemplate(expected)).toBe(expected);
+});
+
+it('breaks long conditional attribute blocks inside an existing multiline tag', () => {
+  const template = `<div>
+  <img
+    class="product__media-image"
+    src="{{= image | image_width(720) }}"{{ if slide_size }} width="{{= slide_size.width }}" height="{{= slide_size.height }}"{{ endif }}
+    {{ if gallery_sources }}srcset="{{= gallery_sources }}"{{ endif }}
+    alt="{{= product.title }}"
+    {{ if loop.first }}fetchpriority="high"{{ else }}loading="lazy"{{ endif }}
+  />
+</div>`;
+
+  const expected = `<div>
+  <img
+    class="product__media-image"
+    src="{{= image | image_width(720) }}"
+    {{ if slide_size }}
+      width="{{= slide_size.width }}"
+      height="{{= slide_size.height }}"
+    {{ endif }}
+    {{ if gallery_sources }}srcset="{{= gallery_sources }}"{{ endif }}
+    alt="{{= product.title }}"
+    {{ if loop.first }}fetchpriority="high"{{ else }}loading="lazy"{{ endif }}
+  />
+</div>`;
+
+  expect(formatTemplate(template)).toBe(expected);
+  expect(formatTemplate(expected)).toBe(expected);
+});
+
+it('keeps else branches aligned when breaking a conditional attribute block', () => {
+  const template =
+    '<div class="a"{{ if thumb }} width="{{= thumb.width }}"{{ else }} height="{{= thumb.height }}"{{ endif }}>';
+
+  const expected = `<div class="a"
+  {{ if thumb }}
+    width="{{= thumb.width }}"
+  {{ else }}
+    height="{{= thumb.height }}"
+  {{ endif }}
+>`;
+
+  expect(formatTemplate(template, { printWidth: 40 })).toBe(expected);
+  expect(formatTemplate(expected, { printWidth: 40 })).toBe(expected);
+});
+
 it('does not wrap tags inside comments or in the middle of a line', () => {
   const comment = `{{#
 <div class="shop-section" data-a="1" data-b="2" data-c="3" data-d="4">
