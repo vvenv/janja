@@ -10,8 +10,16 @@
     "packages/janja-koa": { "release-as": "" },
     "packages/janja-language-server": { "release-as": "" },
     "packages/vite-plugin-janja": { "release-as": "" },
-    "packages/vscode-janja": { "release-as": "" }
+    "packages/vscode-janja": { "release-as": "" },
+    "packages/winc-janja": { "release-as": "" }
   },
   "plugins": ["node-workspace"],
-  "always-link-local": false
+  "always-link-local": false,
+  "extra-files": [
+    {
+      "type": "json",
+      "path": "packages/winc-janja/plugin.json",
+      "jsonpath": "$.version"
+    }
+  ]
 }

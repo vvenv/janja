@@ -648,5 +648,6 @@ See [SECURITY.md](./SECURITY.md).
 | [`janja-language-server`](./packages/janja-language-server) | Diagnostics, completions, hover and formatting for any LSP editor |
 | [`eslint-plugin-janja`](./packages/eslint-plugin-janja) | Formatting rules for templates |
 | [`vscode-janja`](./packages/vscode-janja) | Highlighting and the language server's features in VS Code |
+| [`winc-janja`](./packages/winc-janja) | Highlighting, snippets and the language server's features in Winc |
 
 <!-- #endregion ecosystem -->

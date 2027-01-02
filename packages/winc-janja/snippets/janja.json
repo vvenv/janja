@@ -1,0 +1,67 @@
+{
+  "Output value": {
+    "prefix": "output",
+    "body": ["{{= ${1:value} \\}\\}"],
+    "description": "Write the value of an expression"
+  },
+  "If": {
+    "prefix": ["if", "iff"],
+    "body": ["{{ if ${1:condition} \\}\\}", "$0", "{{ endif \\}\\}"],
+    "description": "Conditional block"
+  },
+  "If else": {
+    "prefix": "ife",
+    "body": [
+      "{{ if ${1:condition} \\}\\}",
+      "$2",
+      "{{ else \\}\\}",
+      "$0",
+      "{{ endif \\}\\}"
+    ],
+    "description": "Conditional block with an else branch"
+  },
+  "For": {
+    "prefix": ["for", "foreach"],
+    "body": ["{{ for ${1:item} of ${2:items} \\}\\}", "$0", "{{ endfor \\}\\}"],
+    "description": "Loop over a list"
+  },
+  "Set": {
+    "prefix": "set",
+    "body": ["{{ set ${1:name} = ${2:value} \\}\\}"],
+    "description": "Assign a value to a name"
+  },
+  "Block": {
+    "prefix": "block",
+    "body": ["{{ block ${1:name} \\}\\}", "$0", "{{ endblock \\}\\}"],
+    "description": "Block that a layout can override"
+  },
+  "Macro": {
+    "prefix": "macro",
+    "body": [
+      "{{ macro ${1:name}(${2:argument}) \\}\\}",
+      "$0",
+      "{{ endmacro \\}\\}"
+    ],
+    "description": "Named, parameterised piece of template"
+  },
+  "Include": {
+    "prefix": "include",
+    "body": ["{{ include \"${1:partial}\" \\}\\}"],
+    "description": "Render another template"
+  },
+  "With": {
+    "prefix": "with",
+    "body": ["{{ with ${1:value} \\}\\}", "$0", "{{ endwith \\}\\}"],
+    "description": "Render a block with a scoped context"
+  },
+  "Capture": {
+    "prefix": "capture",
+    "body": ["{{ capture ${1:name} \\}\\}", "$0", "{{ endcapture \\}\\}"],
+    "description": "Capture rendered content in a name"
+  },
+  "Comment": {
+    "prefix": "comment",
+    "body": ["{{# ${1:note} #\\}\\}\\}"],
+    "description": "Comment for template authors"
+  }
+}

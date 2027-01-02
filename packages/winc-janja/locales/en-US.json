@@ -1,0 +1,7 @@
+{
+  "plugin.name": "Janja",
+  "plugin.description": "Syntax highlighting, snippets, diagnostics, completions, hover and formatting for Janja templates",
+  "settings.languageServer.title": "Use the Janja language server",
+  "settings.languageServer.description": "Turn this off to start no language server for Janja templates",
+  "command.checkTemplate": "Check the current Janja template"
+}

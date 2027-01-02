@@ -67,6 +67,7 @@ The documentation lives at **[janja.wenfu.dev](https://janja.wenfu.dev)**. The s
 - [`janja-language-server`](./packages/janja-language-server) - language server for any LSP editor
 - [`eslint-plugin-janja`](./packages/eslint-plugin-janja) - formatting rules
 - [`vscode-janja`](./packages/vscode-janja) - VS Code language support
+- [`winc-janja`](./packages/winc-janja) - Winc plugin for templates
 
 ## License
 

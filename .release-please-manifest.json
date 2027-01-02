@@ -7,5 +7,6 @@
   "packages/janja-koa": "0.1.18",
   "packages/janja-language-server": "0.1.20",
   "packages/vite-plugin-janja": "0.1.18",
-  "packages/vscode-janja": "0.1.20"
+  "packages/vscode-janja": "0.1.20",
+  "packages/winc-janja": "0.1.0"
 }

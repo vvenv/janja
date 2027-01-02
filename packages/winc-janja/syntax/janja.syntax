@@ -1,0 +1,64 @@
+# Syntax highlighting rules for Janja templates.
+#
+# A template is plain text with three kinds of tags: output ({{= value }}),
+# directives ({{ if x }}…{{ endif }}) and comments ({{# note #}}).
+# Directive names are case-insensitive, everything else is case-sensitive.
+
+language janja
+name Janja
+extensions janja
+ignore-case
+name-chars "$"
+
+# Directive names, including the block and the branch directives.
+keywords keyword
+  if elif elseif elsif else endif
+  for endfor
+  set
+  capture endcapture
+  with endwith
+  macro endmacro call endcall
+  block endblock super
+  include once last
+  stylesheet endstylesheet stylesheets
+  break continue
+  caller
+
+# Operators that are written as words.
+keywords operator
+  of eq ne gt ge lt le in ni is not and or
+
+# Literals.
+keywords builtin
+  true false null undefined
+
+# A name that is called is a function, a name behind a dot is a property and a
+# name behind a pipe is a filter.
+role word before ( -> function
+role word after . -> property
+role word after | -> function
+
+# The template body.
+mode code
+  /\{\{#/        tag push comment
+  /\{\{=(-)?/   tag push expr
+  /\{\{(-)?/    tag push expr
+  /\\\{/        escape
+  /\\\}/        escape
+
+# The content of an output or a directive tag.
+mode expr kind text
+  /-\}\}/                   tag pop
+  /\}\}/                     tag pop
+  /"(\\.|[^"\\\n])*"/        string
+  /'(\\.|[^'\\\n])*'/        string
+  /`(\\.|[^`\\\n])*`/        string
+  /-?\d+(\.\d+)?/           number
+  /[A-Za-z_$][A-Za-z0-9_$]*/ word else variable
+  /\|/                       operator
+  /[=+\-*\/%]/              operator
+  /[(),.]/                   operator
+
+# The content of a comment tag.
+mode comment kind comment
+  /#\}\}/                    comment pop

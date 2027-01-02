@@ -1,0 +1,67 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "license": "MIT",
+  "id": "vvenv.janja",
+  "name": "%plugin.name%",
+  "description": "%plugin.description%",
+  "version": "0.1.0",
+  "winc": ">=0.4.408",
+  "categories": ["languages", "snippets"],
+  "permissions": [
+    { "kind": "process", "command": "janja-language-server" },
+    { "kind": "process", "command": "janja" },
+    { "kind": "process", "command": "npm" }
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "janja",
+        "grammar": "syntax/janja.syntax",
+        "extensions": ["janja"],
+        "editor": {
+          "tabWidth": 2,
+          "insertSpaces": true,
+          "formatOnSave": true
+        }
+      }
+    ],
+    "fileIcons": [{ "icon": "icons/janja.svg", "extensions": ["janja"] }],
+    "snippets": [{ "language": "janja", "path": "snippets/janja.json" }],
+    "settings": [
+      {
+        "key": "languageServer",
+        "title": "%settings.languageServer.title%",
+        "description": "%settings.languageServer.description%",
+        "type": "boolean",
+        "default": true,
+        "page": "languageServers"
+      }
+    ],
+    "languageServers": [
+      {
+        "language": "janja",
+        "command": "janja-language-server",
+        "args": ["--stdio"],
+        "localBin": ["node_modules/.bin"],
+        "rootMarkers": [{ "files": ["janja.json"], "pick": "nearest" }],
+        "install": [
+          { "via": "npm", "command": "npm install -g janja-language-server" }
+        ],
+        "when": { "settings": { "languageServer": true } }
+      }
+    ],
+    "commands": [
+      {
+        "id": "check-template",
+        "title": "%command.checkTemplate%",
+        "shell": false,
+        "command": "janja",
+        "args": ["check", "${file:path}"],
+        "in": "terminal",
+        "when": { "languages": ["janja"] }
+      }
+    ]
+  }
+}

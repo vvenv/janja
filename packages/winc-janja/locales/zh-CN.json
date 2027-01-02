@@ -1,0 +1,7 @@
+{
+  "plugin.name": "Janja",
+  "plugin.description": "为 Janja 模板提供语法高亮、代码片段、诊断、补全、悬停与格式化",
+  "settings.languageServer.title": "使用 Janja 语言服务器",
+  "settings.languageServer.description": "关闭后不再为 Janja 模板启动语言服务器",
+  "command.checkTemplate": "检查当前的 Janja 模板"
+}

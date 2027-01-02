@@ -1,0 +1,51 @@
+name: Winc plugin
+permissions:
+  contents: read
+
+on:
+  release:
+    types: [created]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  winc-publish:
+    # Every package gets a release of its own; only the plugin's counts
+    if:
+      github.event_name == 'workflow_dispatch' ||
+      startsWith(github.event.release.tag_name, 'winc-janja-v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable Corepack
+        run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Test
+        run: pnpm --filter winc-janja test
+      - name: Download Winc
+        run: |
+          set -euo pipefail
+          url=$(curl -sSfL https://api.github.com/repos/DEEIX-AI/Winc/releases/latest \
+            | python3 -c "import json,sys; [print(a['browser_download_url']) for a in json.load(sys.stdin)['assets'] if a['name'].endswith('linux-x64.deb')]")
+          curl -sSfL "$url" -o /tmp/winc.deb
+          dpkg-deb -x /tmp/winc.deb /tmp/winc
+      - name: Check the plugin
+        run: /tmp/winc/usr/bin/winc plugin check packages/winc-janja
+      - name: Package
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./packages/winc-janja/plugin.json').version")
+          /tmp/winc/usr/bin/winc plugin pack packages/winc-janja -o "winc-janja-$version.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winc-janja-zip
+          path: winc-janja-*.zip
+          if-no-files-found: error
