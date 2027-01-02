@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.16.0](https://github.com/vvenv/janja/compare/janja-v4.15.0...janja-v4.16.0) (2027-01-02)
+
+
+### Features
+
+* break conditional attribute blocks by directive nesting ([f8207a8](https://github.com/vvenv/janja/commit/f8207a8df1382ddafedbddba8488cb956b8f1632))
+
 ## [4.15.0](https://github.com/vvenv/janja/compare/janja-v4.14.0...janja-v4.15.0) (2027-01-01)
 
 
